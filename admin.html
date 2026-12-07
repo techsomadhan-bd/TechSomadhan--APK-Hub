@@ -3,210 +3,236 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TechSomadhan — Admin App Publisher</title>
+  <title>TechSomadhan - Admin APK Uploader</title>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
-    body { background: #0b0f19; color: #f8fafc; padding: 20px; margin: 0; }
-    .box { max-width: 600px; margin: 0 auto; background: #131a2a; padding: 24px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1); }
-    h2 { margin-top: 0; color: #10b981; }
+    body { background: #0b0f19; color: #f8fafc; margin: 0; padding: 20px; }
+    .box { max-width: 650px; margin: 0 auto; background: #131a2a; padding: 24px; border-radius: 18px; border: 1px solid rgba(255,255,255,0.1); }
+    h1 { margin-top: 0; color: #10b981; font-size: 1.5rem; }
     label { display: block; font-size: 0.85rem; color: #94a3b8; margin: 12px 0 5px; font-weight: 600; }
-    input, select, textarea { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #1a2336; color: #fff; font-size: 0.95rem; outline: none; }
-    input:focus, select:focus, textarea:focus { border-color: #10b981; }
+    input, select, textarea { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12); background: #1a2336; color: #fff; font-size: 0.95rem; outline: none; }
+    input:focus, textarea:focus { border-color: #10b981; }
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .btn { width: 100%; padding: 14px; margin-top: 20px; border: none; border-radius: 12px; background: linear-gradient(135deg, #10b981, #06b6d4); color: #0b0f19; font-weight: 800; font-size: 1rem; cursor: pointer; }
+    .btn { width: 100%; padding: 13px; margin-top: 18px; border: none; border-radius: 12px; background: linear-gradient(135deg, #10b981, #06b6d4); color: #0b0f19; font-weight: 800; font-size: 1rem; cursor: pointer; }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { margin-top: 15px; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
-    .info { background: rgba(6, 182, 212, 0.15); color: #38bdf8; display: block; }
-    .success { background: rgba(16, 185, 129, 0.15); color: #10b981; display: block; }
-    .error { background: rgba(239, 68, 68, 0.15); color: #f87171; display: block; }
-    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-    .check-row input { width: auto; }
+    .status { margin-top: 14px; padding: 12px; border-radius: 10px; font-size: 0.9rem; display: none; }
+    .ok { background: rgba(16,185,129,0.15); color: #10b981; border: 1px solid #10b981; }
+    .err { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid #ef4444; }
+    .note { font-size: 0.8rem; color: #94a3b8; background: #1a2336; padding: 10px; border-radius: 8px; margin-bottom: 14px; }
   </style>
 </head>
 <body>
-
-<div class="box">
-  <h2>🚀 TechSomadhan Admin Panel</h2>
-  <p style="color:#94a3b8; font-size:0.85rem;">Fill out the form below to publish a new APK directly to your website.</p>
-
-  <label>GitHub Personal Access Token (Saved automatically in browser)</label>
-  <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
-
-  <div class="row">
-    <div>
-      <label>App Name *</label>
-      <input type="text" id="appName" placeholder="e.g. CapCut Pro" required />
+  <div class="box">
+    <h1>🚀 TechSomadhan Admin Panel</h1>
+    <div class="note">আপনার GitHub Personal Access Token একবার সেভ করলে ব্রাউজারে মনে থাকবে।</div>
+    <label>GitHub Token (repo পারমিশন সহ) *</label>
+    <input type="password" id="ghToken" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" />
+    <hr style="border:0; border-top:1px solid rgba(255,255,255,0.08); margin:18px 0;">
+    <div class="row">
+      <div><label>অ্যাপের নাম *</label><input type="text" id="appName" placeholder="CapCut Pro" /></div>
+      <div><label>ক্যাটাগরি *</label>
+        <select id="appCat">
+          <option value="Games">Games</option>
+          <option value="Tools">Tools</option>
+          <option value="Photo & Video">Photo & Video</option>
+          <option value="Social">Social</option>
+          <option value="Mod Apps">Mod Apps</option>
+        </select>
+      </div>
     </div>
-    <div>
-      <label>Category *</label>
-      <select id="appCat">
-        <option value="Tools">Tools</option>
-        <option value="Games">Games</option>
-        <option value="Photo & Video">Photo & Video</option>
-        <option value="Social">Social</option>
-        <option value="Mod Apps">Mod Apps</option>
-      </select>
+    <div class="row">
+      <div><label>ডেভেলপার নাম</label><input type="text" id="appDev" placeholder="Bytedance" /></div>
+      <div><label>ভার্সন *</label><input type="text" id="appVer" placeholder="v13.5.0" /></div>
     </div>
+    <div class="row">
+      <div><label>ফাইল সাইজ *</label><input type="text" id="appSize" placeholder="145 MB" /></div>
+      <div><label>Android ভার্সন</label><input type="text" id="appReq" value="Android 7.0+" /></div>
+    </div>
+    <div class="row">
+      <div><label>Mod ব্যাজ (ঐচ্ছিক)</label><input type="text" id="appMod" placeholder="PRO UNLOCKED" /></div>
+      <div><label>রেটিং (১-৫)</label><input type="text" id="appRating" value="4.9" /></div>
+    </div>
+    <label>হোমপেজ ব্যানারে (Featured) দেখাবেন?</label>
+    <select id="appFeatured"><option value="false">না (সাধারণ লিস্টে থাকবে)</option><option value="true">হ্যাঁ (সবার উপরে ব্যানারে দেখাবে)</option></select>
+    <label>অ্যাপ আইকন (Icon) ছবির ডিরেক্ট লিংক *</label>
+    <input type="url" id="appIcon" placeholder="https://ibb.co..." />
+    <label>অথবা ফোন থেকে সরাসরি Icon ছবি আপলোড করুন (ঐচ্ছিক)</label>
+    <input type="file" id="iconFile" accept="image/*" />
+    <label>APK ডাউনলোড লিংক (GitHub Release লিংক) *</label>
+    <input type="url" id="appUrl" placeholder="https://github.com..." />
+    <label>অথবা সরাসরি ছোট APK ফাইল আপলোড করুন (সর্বোচ্চ ২৫ MB)</label>
+    <input type="file" id="apkFile" accept=".apk" />
+    <label>সংক্ষিপ্ত বিবরণ (১ লাইনে) *</label>
+    <input type="text" id="appShort" placeholder="All pro features unlocked without watermark." />
+    <label>বিস্তারিত বিবরণ (Description)</label>
+    <textarea id="appDesc" rows="3" placeholder="অ্যাপটি সম্পর্কে বিস্তারিত লিখুন..."></textarea>
+    <label>Mod / Key ফিচারসমূহ (প্রতি লাইনে একটি করে লিখুন)</label>
+    <textarea id="appFeats" rows="3" placeholder="Pro Unlocked&#10;No Ads&#10;4K Export"></textarea>
+    <label>স্ক্রিনশট লিংক (কমা দিয়ে একাধিক লিংক দিতে পারেন)</label>
+    <input type="text" id="appShots" placeholder="https://link1.jpg, https://link2.jpg" />
+    <button class="btn" id="publishBtn" onclick="publishApp()">Publish App to TechSomadhan</button>
+    <div id="statusBox" class="status"></div>
   </div>
-
-  <div class="row">
-    <div>
-      <label>Version *</label>
-      <input type="text" id="appVer" placeholder="e.g. v13.4.0" required />
-    </div>
-    <div>
-      <label>File Size *</label>
-      <input type="text" id="appSize" placeholder="e.g. 85 MB" required />
-    </div>
-  </div>
-
-  <div class="row">
-    <div>
-      <label>Developer Name</label>
-      <input type="text" id="appDev" placeholder="e.g. Bytedance" value="Official Dev" />
-    </div>
-    <div>
-      <label>Android Requirement</label>
-      <input type="text" id="appReq" placeholder="e.g. Android 8.0+" value="Android 7.0+" />
-    </div>
-  </div>
-
-  <div class="row">
-    <div>
-      <label>Mod / Status Badge</label>
-      <input type="text" id="appBadge" placeholder="e.g. PRO UNLOCKED" value="SAFE APK" />
-    </div>
-    <div>
-      <label>Rating (1.0 - 5.0)</label>
-      <input type="text" id="appRating" value="4.8" />
-    </div>
-  </div>
-
-  <label>App Icon Direct Image URL *</label>
-  <input type="url" id="appIcon" placeholder="https://ibb.co" required />
-
-  <label>Short Description (1 line for card) *</label>
-  <input type="text" id="appShort" placeholder="Short summary of the app..." required />
-
-  <label>Full Description *</label>
-  <textarea id="appDesc" rows="3" placeholder="Detailed description about the app..."></textarea>
-
-  <label>Key / Mod Features (1 feature per line)</label>
-  <textarea id="appFeatures" rows="3" placeholder="Pro Unlocked&#10;No Ads&#10;High Speed"></textarea>
-
-  <label>Screenshots URLs (1 image link per line - Optional)</label>
-  <textarea id="appScreens" rows="2" placeholder="https://ibb.co"></textarea>
-
-  <hr style="border-color: rgba(255,255,255,0.08); margin: 20px 0;">
-
-  <label>Option A: Upload APK File from Phone (Auto-uploads to GitHub Releases)</label>
-  <input type="file" id="apkFile" accept=".apk,.xapk,.zip" />
-
-  <label>Option B: OR Paste Direct APK Download Link (If already uploaded)</label>
-  <input type="url" id="apkUrl" placeholder="https://github.com..." />
-
-  <div class="check-row">
-    <input type="checkbox" id="appFeatured" />
-    <label for="appFeatured" style="margin:0; color:#fff;">Set as Featured Hero App on Homepage</label>
-  </div>
-
-  <button class="btn" id="publishBtn" onclick="publishApp()">Publish App to Website</button>
-  <div id="statusBox" class="status"></div>
-</div>
-
 <script>
   const OWNER = "techsomadhan-bd";
   const REPO = "TechSomadhan--APK-Hub";
-  const FILE_PATH = "apps.json";
-
-  // Load saved token
   const tokenInput = document.getElementById("ghToken");
+
   if (localStorage.getItem("ts_gh_token")) {
     tokenInput.value = localStorage.getItem("ts_gh_token");
   }
 
-  function showStatus(msg, type) {
+  function showStatus(msg, isOk) {
     const box = document.getElementById("statusBox");
-    box.className = "status " + type;
+    box.style.display = "block";
+    box.className = "status " + (isOk ? "ok" : "err");
     box.innerHTML = msg;
+  }
+
+  function toBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result.split(",")[1]);
+      reader.onerror = err => reject(err);
+    });
+  }
+
+  function utf8ToBase64(str) {
+    return btoa(unescape(encodeURIComponent(str)));
+  }
+
+  function base64ToUtf8(str) {
+    return decodeURIComponent(escape(atob(str)));
+  }
+
+  async function uploadBinaryFile(file, folder, token) {
+    const cleanName = Date.now() + "_" + file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = `${folder}/${cleanName}`;
+    const content = await toBase64(file);
+
+    const res = await fetch(`https://github.com{OWNER}/${REPO}/contents/${path}`, {
+      method: "PUT",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        message: `Upload ${cleanName}`,
+        content: content
+      })
+    });
+
+    if (!res.ok) throw new Error("ফাইল আপলোড ব্যর্থ হয়েছে! ফাইল সাইজ ২৫ MB-এর কম হতে হবে।");
+    return `https://githubusercontent.com{OWNER}/${REPO}/main/${path}`;
   }
 
   async function publishApp() {
     const token = tokenInput.value.trim();
     const name = document.getElementById("appName").value.trim();
     const category = document.getElementById("appCat").value;
+    const developer = document.getElementById("appDev").value.trim() || "TechSomadhan";
     const version = document.getElementById("appVer").value.trim();
     const size = document.getElementById("appSize").value.trim();
-    const developer = document.getElementById("appDev").value.trim();
     const androidReq = document.getElementById("appReq").value.trim();
-    const modBadge = document.getElementById("appBadge").value.trim();
-    const rating = document.getElementById("appRating").value.trim();
-    const icon = document.getElementById("appIcon").value.trim();
+    const modBadge = document.getElementById("appMod").value.trim();
+    const rating = document.getElementById("appRating").value.trim() || "4.8";
+    const featured = document.getElementById("appFeatured").value === "true";
+    let icon = document.getElementById("appIcon").value.trim();
+    let downloadUrl = document.getElementById("appUrl").value.trim();
     const shortDesc = document.getElementById("appShort").value.trim();
     const description = document.getElementById("appDesc").value.trim() || shortDesc;
-    const features = document.getElementById("appFeatures").value.split("\n").map(s => s.trim()).filter(Boolean);
-    const screenshots = document.getElementById("appScreens").value.split("\n").map(s => s.trim()).filter(Boolean);
-    const featured = document.getElementById("appFeatured").checked;
-    const apkFile = document.getElementById("apkFile").files[0];
-    let downloadUrl = document.getElementById("apkUrl").value.trim();
+    const featsRaw = document.getElementById("appFeats").value.trim();
+    const shotsRaw = document.getElementById("appShots").value.trim();
 
-    if (!token || !name || !version || !size || !icon || !shortDesc) {
-      return showStatus("Please fill in all required (*) fields and GitHub Token!", "error");
-    }
-    if (!apkFile && !downloadUrl) {
-      return showStatus("Please either select an APK file to upload OR paste a download URL!", "error");
+    const iconFile = document.getElementById("iconFile").files[0];
+    const apkFile = document.getElementById("apkFile").files[0];
+
+    if (!token || !name || !version || !size || !shortDesc) {
+      return showStatus("দয়া করে সব আবশ্যক (*) ঘর পূরণ করুন!", false);
     }
 
     localStorage.setItem("ts_gh_token", token);
     const btn = document.getElementById("publishBtn");
     btn.disabled = true;
+    showStatus("অপেক্ষা করুন, গিটহাবে আপলোড হচ্ছে...", true);
 
     try {
-      // Step 1: If APK file selected, upload to GitHub Release
-      if (apkFile) {
-        showStatus("⏳ Step 1/2: Uploading APK file to GitHub Releases (Please wait)...", "info");
-        const tag = "apk-" + Date.now();
-        const relRes = await fetch(`https://github.com{OWNER}/${REPO}/releases`, {
-          method: "POST",
-          headers: { "Authorization": `token ${token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ tag_name: tag, name: `${name} ${version}`, body: "Uploaded via TechSomadhan Admin" })
-        });
-        if (!relRes.ok) throw new Error("Failed to create GitHub Release. Check your Token permissions.");
-        const relData = await relRes.json();
+      if (iconFile) {
+        showStatus("আইকন ছবি আপলোড হচ্ছে...", true);
+        icon = await uploadBinaryFile(iconFile, "uploads/icons", token);
+      }
+      if (!icon) icon = `https://placehold.co{encodeURIComponent(name.slice(0, 8))}`;
 
-        const uploadUrl = relData.upload_url.replace("{?name,label}", `?name=${encodeURIComponent(apkFile.name)}`);
-        const assetRes = await fetch(uploadUrl, {
-          method: "POST",
-          headers: { "Authorization": `token ${token}`, "Content-Type": "application/vnd.android.package-archive" },
-          body: apkFile
-        });
-        if (!assetRes.ok) throw new Error("APK file upload failed.");
-        const assetData = await assetRes.json();
-        downloadUrl = assetData.browser_download_url;
+      if (apkFile) {
+        showStatus("APK ফাইল আপলোড হচ্ছে...", true);
+        downloadUrl = await uploadBinaryFile(apkFile, "uploads/apks", token);
+      }
+      if (!downloadUrl) {
+        btn.disabled = false;
+        return showStatus("APK লিংক দিন অথবা ফোন থেকে APK ফাইল সিলেক্ট করুন!", false);
       }
 
-      // Step 2: Fetch current apps.json and update
-      showStatus("⏳ Step 2/2: Updating website database (apps.json)...", "info");
-      const getFile = await fetch(`https://github.com{OWNER}/${REPO}/contents/${FILE_PATH}`, {
-        headers: { "Authorization": `token ${token}` }
+      showStatus("apps.json ডাটাবেস আপডেট হচ্ছে...", true);
+      const getRes = await fetch(`https://github.com{OWNER}/${REPO}/contents/apps.json`, {
+        headers: { "Authorization": `Bearer ${token}` }
       });
-      if (!getFile.ok) throw new Error("Could not find apps.json in repository.");
-      const fileData = await getFile.json();
-      const currentApps = JSON.parse(decodeURIComponent(escape(atob(fileData.content))));
+      if (!getRes.ok) throw new Error("apps.json খুঁজে পাওয়া যায়নি বা Token ভুল হয়েছে!");
 
-      if (featured) currentApps.forEach(a => a.featured = false);
+      const fileData = await getRes.json();
+      const appsList = JSON.parse(base64ToUtf8(fileData.content));
+
+      const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+      const now = new Date();
+      const updated = `${months[now.getMonth()]} ${now.getFullYear()}`;
+
+      if (featured) appsList.forEach(a => a.featured = false);
 
       const newApp = {
-        id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Math.floor(100 + Math.random() * 900),
-        name, category, developer, version, size, androidReq,
-        updated: new Date().toLocaleDateString("en-US", { month: "short", year: "numeric" }),
-        rating, modBadge, featured, icon, shortDesc, description, features, screenshots, downloadUrl
+        id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-") + "-" + Math.floor(Math.random() * 1000),
+        name,
+        category,
+        developer,
+        version,
+        size,
+        androidReq,
+        updated,
+        rating,
+        modBadge,
+        featured,
+        icon,
+        shortDesc,
+        description,
+        features: featsRaw ? featsRaw.split("\n").map(f => f.trim()).filter(Boolean) : [],
+        screenshots: shotsRaw ? shotsRaw.split(",").map(s => s.trim()).filter(Boolean) : [],
+        downloadUrl
       };
 
-      currentApps.unshift(newApp); // Add to top of list
+      appsList.unshift(newApp);
 
-      const updatedContent = btoa(unescape(encodeURIComponent(JSON.stringify(currentApps, null, 2))));
-      const putRes = await fetch(`https://github.com{OWNER}/${REPO}/contents/${FILE_PATH}`, {
+      const putRes = await fetch(`https://github.com{OWNER}/${REPO}/contents/apps.json`, {
         method: "PUT",
-        headers: { "Authorization": `token ${token}`, "Content-Type": "application/json" },
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          message: `Add ${name} (${version})`,
+          content: utf8ToBase64(JSON.stringify(appsList, null, 2)),
+          sha: fileData.sha
+        })
+      });
+
+      if (!putRes.ok) throw new Error("apps.json সেভ করতে সমস্যা হয়েছে!");
+
+      showStatus(`✅ সফল হয়েছে! <b>${name}</b> ওয়েবসাইটে যুক্ত হয়েছে। ১ মিনিট পর সাইট রিফ্রেশ করুন।`, true);
+    } catch (err) {
+      showStatus("❌ এরর: " + err.message, false);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
