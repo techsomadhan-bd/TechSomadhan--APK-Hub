@@ -1,0 +1,49 @@
+name: Validate TechSomadhan
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: node --check script.js
+      - name: Validate JSON and catalogue
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const apps = JSON.parse(fs.readFileSync('apps.json', 'utf8'));
+          const settings = JSON.parse(fs.readFileSync('settings.json', 'utf8'));
+          if (!Array.isArray(apps)) throw new Error('apps.json must be an array');
+          const ids = apps.map(app => app.id);
+          if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error('App IDs must be present and unique');
+          for (const app of apps) {
+            if (!app.name || !app.category) throw new Error('Every app needs a name and category');
+            for (const field of ['icon', 'downloadUrl']) {
+              if (!app[field]) continue;
+              const url = new URL(app[field]);
+              if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsafe URL in ' + app.id + ': ' + field);
+            }
+          }
+          if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings.json must be an object');
+          console.log('Validated ' + apps.length + ' app records and site settings.');
+          NODE
+      - name: Ensure admin token is not persisted
+        run: |
+          if grep -E 'localStorage\.(setItem|getItem)\(["'\"']ts_tk' admin-v4.html; then
+            echo "Admin token persistence detected"
+            exit 1
+          fi
