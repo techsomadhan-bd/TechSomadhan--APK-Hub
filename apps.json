@@ -1,101 +1,23 @@
-[
-  {
-    "id": "capcut-pro",
-    "name": "CapCut Video Editor",
-    "category": "Photo & Video",
-    "developer": "Bytedance Pte. Ltd.",
-    "version": "v13.4.0",
-    "size": "148 MB",
-    "androidReq": "Android 7.0+",
-    "updated": "Dec 2026",
-    "rating": "4.9",
-    "modBadge": "PRO UNLOCKED",
-    "featured": true,
-    "icon": "https://placehold.co",
-    "shortDesc": "All-in-one professional video editor with unlocked templates, 4K export, and no watermark.",
-    "description": "CapCut is a free, all-in-one video editing app that helps you create incredible videos on your Android device with AI effects, keyframes, and smooth slow-motion.",
-    "features": [
-      "All Pro templates & filters unlocked",
-      "Export up to 4K 60FPS without watermark",
-      "No ads & smooth performance"
-    ],
-    "screenshots": [
-      "https://placehold.co",
-      "https://placehold.co"
-    ],
-    "downloadUrl": "https://github.com"
-  },
-  {
-    "id": "zarchiver-pro",
-    "name": "ZArchiver Donate",
-    "category": "Tools",
-    "developer": "ZDevs",
-    "version": "v1.0.10",
-    "size": "6.5 MB",
-    "androidReq": "Android 6.0+",
-    "updated": "Dec 2026",
-    "rating": "4.8",
-    "modBadge": "PRO",
-    "featured": false,
-    "icon": "https://placehold.co",
-    "shortDesc": "Fast and lightweight archive manager for ZIP, RAR, 7Z, and APK/OBB files.",
-    "description": "ZArchiver is a program for archive management. It has a simple and functional interface to extract, compress, and manage large game OBB files easily.",
-    "features": [
-      "Dark & Light themes unlocked",
-      "Password storage & archive preview",
-      "Multi-threading support for fast extraction"
-    ],
-    "screenshots": [
-      "https://placehold.co"
-    ],
-    "downloadUrl": "https://github.com"
-  },
-  {
-    "id": "minecraft-pe",
-    "name": "Minecraft Pocket Edition",
-    "category": "Games",
-    "developer": "Mojang Studios",
-    "version": "v1.21.50",
-    "size": "610 MB",
-    "androidReq": "Android 8.0+",
-    "updated": "Dec 2026",
-    "rating": "4.9",
-    "modBadge": "FULL GAME",
-    "featured": false,
-    "icon": "https://placehold.co",
-    "shortDesc": "Explore infinite worlds and build everything from the simplest of homes to the grandest of castles.",
-    "description": "Play in creative mode with unlimited resources or mine deep into the world in survival mode, crafting weapons and armor to fend off dangerous mobs.",
-    "features": [
-      "License verification removed",
-      "Xbox Live sign-in working",
-      "All skins & textures accessible"
-    ],
-    "screenshots": [
-      "https://placehold.co"
-    ],
-    "downloadUrl": "https://github.com"
-  },
-  {
-    "id": "telegram-x",
-    "name": "Telegram X Official",
-    "category": "Social",
-    "developer": "Telegram FZ-LLC",
-    "version": "v0.27.5",
-    "size": "38 MB",
-    "androidReq": "Android 7.0+",
-    "updated": "Nov 2026",
-    "rating": "4.7",
-    "modBadge": "OFFICIAL",
-    "featured": false,
-    "icon": "https://placehold.co",
-    "shortDesc": "An alternative Telegram client based on TDLib, with higher speed and slick animations.",
-    "description": "Experience ultra-fast messaging, separate tabs for chats and calls, and advanced battery optimization.",
-    "features": [
-      "Fast TDLib engine",
-      "Smooth 120Hz animations",
-      "Multi-account support"
-    ],
-    "screenshots": [],
-    "downloadUrl": "https://github.com"
-  }
-]
+<div align="center">
+  <h1>🚀 TechSomadhan — Android APK & App Store</h1>
+  <p>A fast, modern, glassmorphic Android APK, Tools & Games hub hosted 100% free on GitHub Pages.</p>
+  
+  <a href="https://github.io">
+    <img src="https://shields.io🌐_Visit_Live_Website-10B981?style=for-the-badge" alt="Live Website" />
+  </a>
+</div>
+
+---
+
+### ✨ Key Features
+- **Instant Live Search:** Search any app or game in milliseconds.
+- **Category Filtering:** Browse easily across Games, Tools, Photo & Video, Social, and Mod Apps.
+- **Dark & Light Mode:** Eye-comfort cyber-tech dark theme with light mode toggle.
+- **Direct High-Speed Downloads:** Powered by GitHub Releases (supports APKs up to 2GB).
+- **Zero Backend:** Managed effortlessly via a single `apps.json` file.
+
+### 📂 Project Structure
+- `index.html` — Core layout, SEO meta tags & modals
+- `style.css` — Responsive glassmorphic UI & themes
+- `script.js` — Dynamic rendering, search, filters & countdown timer
+- `apps.json` — App catalog database
