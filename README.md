@@ -2,7 +2,7 @@
   <h1>🚀 TechSomadhan — Android APK & App Store</h1>
   <p>A fast, modern, glassmorphic Android APK, Tools & Games hub hosted 100% free on GitHub Pages.</p>
   
-  <a href="https://github.io" target="_blank">
+  <a href="[https://github.io](https://techsomadhan-bd.github.io/TechSomadhan--APK-Hub/)" target="_blank">
     <img src="https://shields.io🌐_Visit_Live_Website-10B981?style=for-the-badge" alt="Visit Live Website" />
   </a>
 </div>
