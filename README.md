@@ -44,3 +44,12 @@ The live catalogue currently contains the real **Amar Taka** app only. Demo/test
 
 ## Validation
 GitHub Actions checks JavaScript syntax, admin script syntax, catalogue/settings JSON, unique app IDs, HTTP(S) media/download URLs, required storefront elements and the absence of persisted admin tokens on every push to `main`.
+
+
+## Package formats and website notices
+
+The admin panel accepts APK, XAPK, APKM and APKS files (up to 25 MB per direct upload); larger files should be attached to a GitHub Release and their asset URL added to the app listing. The storefront labels the package format and shows a note when a split-package installer is needed.
+
+The Site Settings tab contains two optional homepage pop-up slots. Each can display an announcement and optionally link directly to an app already published in the catalogue. Active notices appear once per browser session.
+
+Android build outputs are produced by the **Build TechSomadhan Android APKs** workflow under Actions. The installer and admin wrapper are separate APKs.
