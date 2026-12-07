@@ -1,32 +1,46 @@
-# TechSomadhan — Android APK & App Store
+# TechSomadhan — Android App Directory
 
 Live website: https://techsomadhan-bd.github.io/TechSomadhan--APK-Hub/
 
-TechSomadhan is a static Android app catalogue hosted on GitHub Pages. The repository itself stores the catalogue, public settings, images and APK files; no separate database or request backend is required for the current design.
+TechSomadhan is a lightweight, mobile-friendly Android app directory hosted on GitHub Pages. The GitHub repository is the content store for the catalogue, public settings, brand assets and small uploaded files. No separate database or paid hosting service is required.
+
+## Storefront features
+- Responsive layout for phones, tablets and desktops
+- Search across app names, categories, developers and descriptions
+- Category filters generated from the live catalogue
+- Featured app panel and detailed app information
+- Direct APK download links with Android compatibility details
+- Dark and light themes, with the selected theme remembered on the device
+- Accessible keyboard interactions, modal dismissal and reduced-motion support
+- Search-engine metadata, sitemap, crawler rules, custom favicon and web app manifest
 
 ## Project files
-- `index.html` — storefront markup
-- `style.css` — storefront styling
-- `script.js` — app listing, search, categories, settings and downloads
-- `apps.json` — app catalogue data stored in GitHub
+- `index.html` — storefront markup and metadata
+- `style.css` — responsive visual design
+- `script.js` — catalogue rendering, search, filters, settings and downloads
+- `apps.json` — live app catalogue stored in GitHub
 - `settings.json` — public website settings (never store secrets here)
 - `admin-v4.html` — browser-based GitHub Contents API management page
-- `uploads/` — uploaded icons, screenshots and APK files
+- `manifest.webmanifest` / `favicon.svg` — install metadata and brand icon
+- `sitemap.xml` / `robots.txt` — search engine discovery
+- `uploads/` — app icons, screenshots and APK files
 
 ## Adding and updating apps
-1. Open the admin page and enter a fine-grained GitHub token restricted to this repository.
-2. Add app information, then either upload a small APK (the admin uploader currently allows files up to 25 MB) or paste a direct HTTP/HTTPS download URL.
-3. For APKs larger than 25 MB, attach the file as a GitHub Release asset and paste its download URL into the APK URL field. This avoids the browser uploader's size limit and keeps large binaries out of the source-code history.
-4. Keep the catalogue record in `apps.json`. An empty download URL is allowed and displays a demo listing without a download button.
+1. Open the admin page: https://techsomadhan-bd.github.io/TechSomadhan--APK-Hub/admin-v4.html
+2. Use a fine-grained GitHub token restricted to this repository. The admin page keeps the token in page memory only; it is not saved in browser storage.
+3. Add accurate app details and a real download link. A direct upload is limited to 25 MB per file.
+4. For larger APKs, attach the file to a GitHub Release and paste the release asset download URL into the APK URL field. This keeps large binaries out of the source-code history.
+5. Publish and allow GitHub Pages a short time to refresh the catalogue.
 
-The site reads `apps.json` and `settings.json` directly from the GitHub Pages repository. GitHub is the content store; there is no separate database.
+The live catalogue currently contains the real **Amar Taka** app only. Demo/test listings have been removed. Add further apps through the admin page when their real details and download files are ready.
 
-## Security and file limits
-- Never save, commit, or share GitHub tokens. The admin page keeps the entered token in page memory only; it is not stored in LocalStorage.
-- The admin browser uploader is limited to 25 MB per file. GitHub also enforces per-file and repository limits; use GitHub Releases or another direct host for files too large for repository upload.
-- Download URLs are supplied by the administrator. The site does not perform malware scanning or independently verify APK authenticity or signatures.
-- Confirm that you have the right to distribute each APK and that the download URL is correct before publishing it.
+## Security and publishing notes
+- Never save, commit or share GitHub tokens. Use a fine-grained token with only the repository permissions required for Contents API writes.
+- The admin uploader validates APK/image file types and limits each upload to 25 MB.
+- APK links are supplied by the administrator. The site does not scan APKs or independently verify authenticity, signatures or safety.
+- Publish only software and media that you have the right to distribute. Verify the version, file and download destination before publishing.
+- The app suggestion/request form was removed because it had no backend and could not actually submit or save requests.
+- Telegram and support contact links remain hidden until valid site-specific details are configured in `settings.json`.
 
-## Demo catalogue and requests
-Some app entries are demo records used to test the catalogue layout. They intentionally have no download URL until one is added by the administrator.
-The app-request form is a front-end preview only; requests are not stored or sent anywhere.
+## Validation
+GitHub Actions checks JavaScript syntax, admin script syntax, catalogue/settings JSON, unique app IDs, HTTP(S) media/download URLs, required storefront elements and the absence of persisted admin tokens on every push to `main`.
