@@ -21,6 +21,10 @@ jobs:
           node-version: 20
       - name: Check JavaScript syntax
         run: node --check script.js
+      - name: Check admin JavaScript syntax
+        run: |
+          node -e "const fs=require('node:fs'); const m=fs.readFileSync('admin-v4.html','utf8').match(/<script>([\\s\\S]*?)<\\/script>/); if(!m) throw new Error('Admin script missing'); fs.writeFileSync('/tmp/admin.js',m[1]);"
+          node --check /tmp/admin.js
       - name: Validate JSON and catalogue
         run: |
           node - <<'NODE'
