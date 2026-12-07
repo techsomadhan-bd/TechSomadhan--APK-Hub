@@ -26,7 +26,7 @@ input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid
 <div class="box">
 <h2>TechSomadhan Master Admin</h2>
 <label>GitHub Token (repo permission) *</label>
-<input type="password" id="tk" placeholder="ghp_...">
+<input type="password" id="tk" placeholder="Fine-grained token" autocomplete="off" autocapitalize="off" spellcheck="false">
 <button class="btn btn-sec" onclick="loadAll()">Load Existing Apps & Settings</button>
 <div id="st"></div>
 
@@ -177,16 +177,17 @@ async function saveApp(){
 const t=tkI.value.trim(),nm=document.getElementById("nm").value.trim(),vr=document.getElementById("vr").value.trim(),sz=document.getElementById("sz").value.trim(),sd=document.getElementById("sd").value.trim();
 if(!t||!nm||!vr||!sz||!sd)return msg("Fill all * fields!",0);
 if(!appsSha){await loadAll();if(!appsSha)return msg("Could not load apps.json. Please reload before saving.",0);}
+const previousApps=appsData.map(a=>({...a}));
 const b=document.getElementById("pubBtn");b.disabled=1;msg("Saving...",1);
 try{
-const previousApps=appsData.map(a=>({...a}));
 let ic=document.getElementById("ic").value.trim(),ul=document.getElementById("ul").value.trim();
 const icF=document.getElementById("icF").files.item(0),apF=document.getElementById("apF").files.item(0),scFiles=document.getElementById("scF").files;
+if(ul){try{const parsed=new URL(ul);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch(e){return msg("APK URL must be a valid HTTP or HTTPS link.",0);}}
+if(ic&&!icF){try{const parsed=new URL(ic);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch(e){return msg("Icon URL must be a valid HTTP or HTTPS link.",0);}}
 if(icF)ic=await up(icF,"uploads/icons",t);
-
 if(apF)ul=await up(apF,"uploads/apks",t);
-if(ul){try{const parsed=new URL(ul);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch(e){b.disabled=0;return msg("APK URL must be a valid HTTP or HTTPS link.",0);}}
 let shots=document.getElementById("sc").value.split(",").map(x=>x.trim()).filter(Boolean);
+for(const shot of shots){try{const parsed=new URL(shot);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch(e){return msg("Every screenshot URL must use HTTP or HTTPS.",0);}}
 for(let k=0;k<scFiles.length;k++){msg("Uploading screenshot "+(k+1)+"...",1);shots.push(await up(scFiles.item(k),"uploads/shots",t));}
 const ft=document.getElementById("ft").value==="true";if(ft)appsData.forEach(a=>a.featured=false);
 const m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],dt=new Date();
@@ -202,7 +203,7 @@ screenshots:shots,downloadUrl:ul
 };
 if(edId){const idx=appsData.findIndex(x=>x.id===edId);if(idx>-1)appsData[idx]=obj;}else{appsData.unshift(obj);}
 await pushApps((edId?"Update ":"Add ")+nm);resetForm();renderList();
-}catch(e){if(typeof previousApps!=="undefined"){appsData=previousApps;renderList();}msg("Error: "+e.message,0);}finally{b.disabled=0;}
+}catch(e){appsData=previousApps;renderList();msg("Error: "+e.message,0);}finally{b.disabled=0;}
 }
 
 async function pushApps(cMsg){
