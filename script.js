@@ -29,19 +29,18 @@ async function loadSiteSettings() {
       const fb = document.querySelector(".footer-brand p");
       if (fb) fb.textContent = s.footerDesc;
     }
-    if (s.telegramUrl) {
-      const tg = document.getElementById("tgLink");
-      if (tg) tg.href = s.telegramUrl;
+    if (s.telegramUrl || s.telegram) {
+      const tg = document.getElementById("telegramLink");
+      if (tg) tg.href = s.telegramUrl || s.telegram;
     }
-    if (s.contactEmail) {
-      const em = document.getElementById("contactLink");
+    if (s.contactEmail || s.contact) {
+      const em = document.getElementById("footerContact");
       if (em) {
-        em.href = "mailto:" + s.contactEmail;
-        em.textContent = s.contactEmail;
+        em.textContent = s.contactEmail || s.contact;
       }
     }
-    if (s.dmcaText) {
-      window.customDmca = s.dmcaText;
+    if (s.dmcaText || s.dmca) {
+      window.customDmca = s.dmcaText || s.dmca;
     }
   } catch (e) {}
 }
@@ -49,7 +48,9 @@ async function loadSiteSettings() {
 async function loadApps() {
   try {
     const response = await fetch("apps.json?t=" + Date.now());
+    if (!response.ok) throw new Error("HTTP " + response.status);
     allApps = await response.json();
+    if (!Array.isArray(allApps)) throw new Error("Invalid apps.json format.");
     renderHero();
     renderApps();
     checkUrlHash();
@@ -158,7 +159,7 @@ function openAppDetails(appId) {
       <div class="spec-item"><span>Version</span><strong>${app.version}</strong></div>
       <div class="spec-item"><span>File Size</span><strong>${app.size}</strong></div>
       <div class="spec-item"><span>Requires</span><strong>${app.androidReq}</strong></div>
-      <div class="spec-item"><span>Status</span><strong class="text-accent">${app.modBadge || "Original Safe"}</strong></div>
+      <div class="spec-item"><span>Status</span><strong class="text-accent">${app.modBadge || "Not independently verified"}</strong></div>
     </div>
 
     ${screenshotsHtml ? `<h4>Screenshots</h4><div class="screenshots-row">${screenshotsHtml}</div>` : ""}
@@ -169,7 +170,7 @@ function openAppDetails(appId) {
     ${featuresHtml ? `<h4>Key & Mod Features</h4><ul class="features-list">${featuresHtml}</ul>` : ""}
 
     <div class="download-box" id="downloadArea">
-      <p style="font-size:0.88rem; margin-bottom:12px;"><i class="fa-solid fa-shield-check text-accent"></i> Scanned & Verified Safe APK</p>
+      <p style="font-size:0.88rem; margin-bottom:12px;"><i class="fa-solid fa-shield-check text-accent"></i> Download link provided by the uploader</p>
       <button class="btn-primary full-width" onclick="startSafeDownload('${app.downloadUrl}', '${app.name}')">
         <i class="fa-solid fa-cloud-arrow-down"></i> Download ${app.name} (${app.size})
       </button>
