@@ -81,10 +81,10 @@ input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid
 
 <script>
 const OW="techsomadhan-bd",RP="TechSomadhan--APK-Hub",API="https://api."+"github.com",RAW="https://raw."+"githubusercontent.com";
-const tkI=document.getElementById("tk");if(localStorage.getItem("ts_tk"))tkI.value=localStorage.getItem("ts_tk");
+const tkI=document.getElementById("tk");
 let appsData=[],appsSha="",setSha="";
 
-function msg(t,ok){const s=document.getElementById("st");s.style.display="block";s.style.background=ok?"#064e3b":"#7f1d1d";s.innerHTML=t;}
+function msg(t,ok){const s=document.getElementById("st");s.style.display="block";s.style.background=ok?"#064e3b":"#7f1d1d";s.textContent=String(t);}
 function sw(n){
 document.getElementById("p1").classList.toggle("hide",n!==1);
 document.getElementById("p2").classList.toggle("hide",n!==2);
@@ -100,18 +100,18 @@ if(!r.ok)throw new Error("Upload failed (Max 25MB)");return `${RAW}/${OW}/${RP}/
 
 async function loadAll(){
 const t=tkI.value.trim();if(!t)return msg("Enter GitHub Token first!",0);
-localStorage.setItem("ts_tk",t);msg("Loading data...",1);
+msg("Loading data...",1);
 try{
 const g=await fetch(`${API}/repos/${OW}/${RP}/contents/apps.json`,{headers:{"Authorization":"Bearer "+t}});
 if(!g.ok)throw new Error("Invalid Token or apps.json missing!");
 const d=await g.json();appsSha=d.sha;
-appsData=JSON.parse(decodeURIComponent(escape(atob(d.content))));
+appsData=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));if(!Array.isArray(appsData))throw new Error("apps.json must contain an array.");
 renderList();
 
 const gs=await fetch(`${API}/repos/${OW}/${RP}/contents/settings.json`,{headers:{"Authorization":"Bearer "+t}});
 if(gs.ok){
 const ds=await gs.json();setSha=ds.sha;
-const st=JSON.parse(decodeURIComponent(escape(atob(ds.content))));
+const st=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(ds.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));
 document.getElementById("sFoot").value=st.footerDesc||"";
 document.getElementById("sTg").value=st.telegram||"";
 document.getElementById("sEmail").value=st.contact||"";
@@ -122,16 +122,10 @@ msg("Loaded "+appsData.length+" apps successfully!",1);
 }
 
 function renderList(){
-const box=document.getElementById("appList");
-if(!appsData.length){box.innerHTML="<p style='color:#94a3b8;font-size:13px'>No apps found.</p>";return;}
-box.innerHTML="<label>Existing Apps (Click Edit to update version/details):</label>"+appsData.map((a,i)=>`
-<div class="app-item">
-<div><b>${a.name}</b> <span style="color:#10b981;font-size:12px">(${a.version})</span></div>
-<div style="display:flex;gap:6px">
-<button class="btn-ed" onclick="editApp(${i})">Edit</button>
-<button class="btn-del" onclick="delApp(${i})">Del</button>
-</div>
-</div>`).join("");
+const box=document.getElementById("appList");box.replaceChildren();
+const label=document.createElement("label");label.textContent="Existing Apps (Click Edit to update version/details):";box.append(label);
+if(!appsData.length){const p=document.createElement("p");p.style.color="#94a3b8";p.style.fontSize="13px";p.textContent="No apps found.";box.append(p);return;}
+appsData.forEach((a,i)=>{const item=document.createElement("div");item.className="app-item";const info=document.createElement("div");const name=document.createElement("b");name.textContent=a.name||"Unnamed app";const version=document.createElement("span");version.style.cssText="color:#10b981;font-size:12px";version.textContent=" ("+(a.version||"")+")";info.append(name,version);const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px";const edit=document.createElement("button");edit.className="btn-ed";edit.textContent="Edit";edit.addEventListener("click",()=>editApp(i));const del=document.createElement("button");del.className="btn-del";del.textContent="Del";del.addEventListener("click",()=>delApp(i));actions.append(edit,del);item.append(info,actions);box.append(item);});
 }
 
 function editApp(i){
@@ -165,14 +159,15 @@ document.getElementById("canBtn").classList.add("hide");
 }
 
 async function delApp(i){
-if(!confirm("Delete "+appsData[i].name+"?"))return;
-appsData.splice(i,1);await pushApps("Delete app");renderList();
+if(!appsData[i]||!confirm("Delete "+appsData[i].name+"?"))return;
+const previous=[...appsData];appsData.splice(i,1);
+try{await pushApps("Delete app");renderList();}catch(e){appsData=previous;renderList();msg("Delete failed: "+e.message,0);}
 }
 
 async function saveApp(){
 const t=tkI.value.trim(),nm=document.getElementById("nm").value.trim(),vr=document.getElementById("vr").value.trim(),sz=document.getElementById("sz").value.trim(),sd=document.getElementById("sd").value.trim();
 if(!t||!nm||!vr||!sz||!sd)return msg("Fill all * fields!",0);
-if(!appsSha)await loadAll();
+if(!appsSha){await loadAll();if(!appsSha)return msg("Could not load apps.json. Please reload before saving.",0);}
 const b=document.getElementById("pubBtn");b.disabled=1;msg("Saving...",1);
 try{
 let ic=document.getElementById("ic").value.trim(),ul=document.getElementById("ul").value.trim();
@@ -187,7 +182,7 @@ const ft=document.getElementById("ft").value==="true";if(ft)appsData.forEach(a=>
 const m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],dt=new Date();
 const edId=document.getElementById("editId").value;
 const obj={
-id:edId||(nm.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+Math.floor(Math.random()*999)),
+id:edId||("app-"+crypto.randomUUID()),
 name:nm,category:document.getElementById("ct").value,developer:document.getElementById("dv").value.trim()||"TechSomadhan",
 version:vr,size:sz,androidReq:document.getElementById("rq").value.trim(),updated:m[dt.getMonth()]+" "+dt.getFullYear(),
 rating:document.getElementById("rt").value.trim()||"5.0",modBadge:document.getElementById("md").value.trim(),featured:ft,
@@ -202,8 +197,8 @@ await pushApps((edId?"Update ":"Add ")+nm);resetForm();renderList();
 
 async function pushApps(cMsg){
 const t=tkI.value.trim();
-const p=await fetch(`${API}/repos/${OW}/${RP}/contents/apps.json`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({message:cMsg,content:btoa(unescape(encodeURIComponent(JSON.stringify(appsData,null,2)))),sha:appsSha})});
-if(!p.ok)throw new Error("Failed to save apps.json!");
+const p=await fetch(`${API}/repos/${OW}/${RP}/contents/apps.json`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({message:cMsg,content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(appsData,null,2)))),sha:appsSha})});
+if(!p.ok)throw new Error("Failed to save apps.json (HTTP "+p.status+").");
 const res=await p.json();appsSha=res.content.sha;
 msg("Success! "+cMsg+" completed. Refresh site in 1 min.",1);
 }
@@ -218,7 +213,7 @@ telegram:document.getElementById("sTg").value.trim(),
 contact:document.getElementById("sEmail").value.trim(),
 dmca:document.getElementById("sDmca").value.trim()
 };
-const body={message:"Update site settings",content:btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))))};
+const body={message:"Update site settings",content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data,null,2))))};
 if(setSha)body.sha=setSha;
 const p=await fetch(`${API}/repos/${OW}/${RP}/contents/settings.json`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});
 if(!p.ok)throw new Error("Failed to save settings!");
