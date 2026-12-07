@@ -265,7 +265,7 @@ class MainActivity : Activity() {
             val info = packageManager.getPackageArchiveInfo(file.absolutePath, PackageManager.GET_ACTIVITIES)
                 ?: throw IllegalArgumentException("One APK file is invalid or unreadable.")
             val pkg = info.packageName ?: throw IllegalArgumentException("An APK has no package ID.")
-            Triple(file, pkg, info.applicationInfo?.splitName)
+            Triple(file, pkg, info.splitNames?.singleOrNull())
         }
         val packages = records.map { it.second }.distinct()
         if (packages.size != 1) throw IllegalArgumentException("This archive contains APKs for more than one app.")
