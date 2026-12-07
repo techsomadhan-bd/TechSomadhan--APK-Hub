@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>TechSomadhan Master Admin</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}body{background:#0b0f19;color:#fff;padding:14px;margin:0}
+.box{max-width:650px;margin:auto;background:#131a2a;padding:18px;border-radius:16px;border:1px solid #263147}
+h2{margin:0 0 12px;color:#10b981;font-size:1.3rem}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:10px;border:1px solid #2a364f;background:#1a2336;color:#94a3b8;border-radius:8px;font-weight:700;cursor:pointer}
+.tab.active{background:#10b981;color:#0b0f19;border-color:#10b981}
+label{display:block;font-size:12px;color:#94a3b8;margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #2a364f;background:#1a2336;color:#fff;font-size:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:12px;margin-top:14px;border:0;border-radius:10px;background:#10b981;color:#0b0f19;font-weight:800;font-size:14px;cursor:pointer}
+.btn-sec{background:#06b6d4;color:#0b0f19;margin-top:8px}
+.btn-del{background:#ef4444;color:#fff;padding:6px 10px;border:0;border-radius:6px;cursor:pointer;font-size:12px}
+.btn-ed{background:#f59e0b;color:#0b0f19;padding:6px 10px;border:0;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700}
+.app-item{display:flex;justify-content:space-between;align-items:center;background:#1a2336;padding:10px;border-radius:8px;margin-top:8px;border:1px solid #2a364f}
+#st{margin-top:12px;padding:10px;border-radius:8px;display:none;font-size:13px}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>TechSomadhan Master Admin</h2>
+<label>GitHub Token (repo permission) *</label>
+<input type="password" id="tk" placeholder="ghp_...">
+<button class="btn btn-sec" onclick="loadAll()">Load Existing Apps & Settings</button>
+<div id="st"></div>
+
+<div class="tabs" style="margin-top:16px">
+<button class="tab active" id="t1" onclick="sw(1)">Manage Apps</button>
+<button class="tab" id="t2" onclick="sw(2)">Site Settings</button>
+</div>
+
+<div id="p1">
+<div id="appList"></div>
+<hr style="border:0;border-top:1px solid #263147;margin:16px 0">
+<h3 id="fTitle" style="margin:0 0 8px;color:#06b6d4;font-size:1.05rem">Publish New App</h3>
+<input type="hidden" id="editId">
+<div class="row">
+<div><label>App Name *</label><input id="nm" placeholder="Hisab Nikash"></div>
+<div><label>Category *</label><select id="ct"><option>Games</option><option>Tools</option><option>Photo & Video</option><option>Social</option><option>Mod Apps</option></select></div>
+</div>
+<div class="row">
+<div><label>Developer</label><input id="dv" placeholder="TechSomadhan"></div>
+<div><label>Version *</label><input id="vr" placeholder="v1.0.0"></div>
+</div>
+<div class="row">
+<div><label>Size *</label><input id="sz" placeholder="12 MB"></div>
+<div><label>Android Req</label><input id="rq" value="Android 7.0+"></div>
+</div>
+<div class="row">
+<div><label>Mod Badge</label><input id="md" placeholder="OFFICIAL"></div>
+<div><label>Rating</label><input id="rt" value="5.0"></div>
+</div>
+<label>Featured Banner?</label><select id="ft"><option value="false">No</option><option value="true">Yes</option></select>
+<label>Icon Image URL (or upload from gallery)</label><input id="ic" placeholder="https://...">
+<input type="file" id="icF" accept="image/*">
+<label>APK Download URL (or upload &lt;25MB)</label><input id="ul" placeholder="https://...">
+<input type="file" id="apF" accept=".apk">
+<label>Short Description *</label><input id="sd" placeholder="One line summary...">
+<label>Full Description</label><textarea id="ds" rows="2"></textarea>
+<label>Features (one per line)</label><textarea id="fe" rows="3"></textarea>
+<label>Screenshots URLs (comma separated) OR upload multiple below</label><input id="sc" placeholder="https://1.jpg, https://2.jpg">
+<input type="file" id="scF" accept="image/*" multiple>
+<button class="btn" id="pubBtn" onclick="saveApp()">Publish / Update App</button>
+<button class="btn btn-sec hide" id="canBtn" onclick="resetForm()">Cancel Edit</button>
+</div>
+
+<div id="p2" class="hide">
+<label>Website Footer Description</label><textarea id="sFoot" rows="2"></textarea>
+<label>Telegram Channel/Group Link</label><input id="sTg" placeholder="https://t.me/yourchannel">
+<label>Contact Email / Address</label><input id="sEmail" placeholder="support@techsomadhan.com">
+<label>DMCA & Disclaimer Text</label><textarea id="sDmca" rows="3"></textarea>
+<button class="btn" id="setBtn" onclick="saveSettings()">Save Site Settings</button>
+</div>
+</div>
+
+<script>
+const OW="techsomadhan-bd",RP="TechSomadhan--APK-Hub",API="https://api."+"github.com",RAW="https://raw."+"githubusercontent.com";
+const tkI=document.getElementById("tk");if(localStorage.getItem("ts_tk"))tkI.value=localStorage.getItem("ts_tk");
+let appsData=[],appsSha="",setSha="";
+
+function msg(t,ok){const s=document.getElementById("st");s.style.display="block";s.style.background=ok?"#064e3b":"#7f1d1d";s.innerHTML=t;}
+function sw(n){
+document.getElementById("p1").classList.toggle("hide",n!==1);
+document.getElementById("p2").classList.toggle("hide",n!==2);
+document.getElementById("t1").classList.toggle("active",n===1);
+document.getElementById("t2").classList.toggle("active",n===2);
+}
+const b64=f=>new Promise((r,j)=>{const x=new FileReader();x.readAsDataURL(f);x.onload=()=>r(x.result.split(",").pop());x.onerror=j;});
+async function up(f,dir,t){
+const fn=Date.now()+"_"+Math.floor(Math.random()*99)+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_"),p=dir+"/"+fn,c=await b64(f);
+const r=await fetch(`${API}/repos/${OW}/${RP}/contents/${p}`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({message:"Upload "+fn,content:c})});
+if(!r.ok)throw new Error("Upload failed (Max 25MB)");return `${RAW}/${OW}/${RP}/main/${p}`;
+}
+
+async function loadAll(){
+const t=tkI.value.trim();if(!t)return msg("Enter GitHub Token first!",0);
+localStorage.setItem("ts_tk",t);msg("Loading data...",1);
+try{
+const g=await fetch(`${API}/repos/${OW}/${RP}/contents/apps.json`,{headers:{"Authorization":"Bearer "+t}});
+if(!g.ok)throw new Error("Invalid Token or apps.json missing!");
+const d=await g.json();appsSha=d.sha;
+appsData=JSON.parse(decodeURIComponent(escape(atob(d.content))));
+renderList();
+
+const gs=await fetch(`${API}/repos/${OW}/${RP}/contents/settings.json`,{headers:{"Authorization":"Bearer "+t}});
+if(gs.ok){
+const ds=await gs.json();setSha=ds.sha;
+const st=JSON.parse(decodeURIComponent(escape(atob(ds.content))));
+document.getElementById("sFoot").value=st.footerDesc||"";
+document.getElementById("sTg").value=st.telegram||"";
+document.getElementById("sEmail").value=st.contact||"";
+document.getElementById("sDmca").value=st.dmca||"";
+}
+msg("Loaded "+appsData.length+" apps successfully!",1);
+}catch(e){msg("Error: "+e.message,0);}
+}
+
+function renderList(){
+const box=document.getElementById("appList");
+if(!appsData.length){box.innerHTML="<p style='color:#94a3b8;font-size:13px'>No apps found.</p>";return;}
+box.innerHTML="<label>Existing Apps (Click Edit to update version/details):</label>"+appsData.map((a,i)=>`
+<div class="app-item">
+<div><b>${a.name}</b> <span style="color:#10b981;font-size:12px">(${a.version})</span></div>
+<div style="display:flex;gap:6px">
+<button class="btn-ed" onclick="editApp(${i})">Edit</button>
+<button class="btn-del" onclick="delApp(${i})">Del</button>
+</div>
+</div>`).join("");
+}
+
+function editApp(i){
+const a=appsData[i];
+document.getElementById("fTitle").innerText="Editing: "+a.name;
+document.getElementById("editId").value=a.id;
+document.getElementById("nm").value=a.name;
+document.getElementById("ct").value=a.category;
+document.getElementById("dv").value=a.developer||"";
+document.getElementById("vr").value=a.version;
+document.getElementById("sz").value=a.size;
+document.getElementById("rq").value=a.androidReq||"Android 7.0+";
+document.getElementById("md").value=a.modBadge||"";
+document.getElementById("rt").value=a.rating||"5.0";
+document.getElementById("ft").value=a.featured?"true":"false";
+document.getElementById("ic").value=a.icon||"";
+document.getElementById("ul").value=a.downloadUrl||"";
+document.getElementById("sd").value=a.shortDesc||"";
+document.getElementById("ds").value=a.description||"";
+document.getElementById("fe").value=(a.features||[]).join("\n");
+document.getElementById("sc").value=(a.screenshots||[]).join(", ");
+document.getElementById("canBtn").classList.remove("hide");
+window.scrollTo(0,document.getElementById("fTitle").offsetTop);
+}
+
+function resetForm(){
+document.getElementById("fTitle").innerText="Publish New App";
+document.getElementById("editId").value="";
+["nm","dv","vr","sz","md","ic","ul","sd","ds","fe","sc"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("canBtn").classList.add("hide");
+}
+
+async function delApp(i){
+if(!confirm("Delete "+appsData[i].name+"?"))return;
+appsData.splice(i,1);await pushApps("Delete app");renderList();
+}
+
+async function saveApp(){
+const t=tkI.value.trim(),nm=document.getElementById("nm").value.trim(),vr=document.getElementById("vr").value.trim(),sz=document.getElementById("sz").value.trim(),sd=document.getElementById("sd").value.trim();
+if(!t||!nm||!vr||!sz||!sd)return msg("Fill all * fields!",0);
+if(!appsSha)await loadAll();
+const b=document.getElementById("pubBtn");b.disabled=1;msg("Saving...",1);
+try{
+let ic=document.getElementById("ic").value.trim(),ul=document.getElementById("ul").value.trim();
+const icF=document.getElementById("icF").files.item(0),apF=document.getElementById("apF").files.item(0),scFiles=document.getElementById("scF").files;
+if(icF)ic=await up(icF,"uploads/icons",t);
+if(!ic)ic="https://placehold."+"co/150x150/10b981/0b0f19?text="+encodeURIComponent(nm.slice(0,6));
+if(apF)ul=await up(apF,"uploads/apks",t);
+if(!ul){b.disabled=0;return msg("Provide APK link or file!",0);}
+let shots=document.getElementById("sc").value.split(",").map(x=>x.trim()).filter(Boolean);
+for(let k=0;k<scFiles.length;k++){msg("Uploading screenshot "+(k+1)+"...",1);shots.push(await up(scFiles.item(k),"uploads/shots",t));}
+const ft=document.getElementById("ft").value==="true";if(ft)appsData.forEach(a=>a.featured=false);
+const m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],dt=new Date();
+const edId=document.getElementById("editId").value;
+const obj={
+id:edId||(nm.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+Math.floor(Math.random()*999)),
+name:nm,category:document.getElementById("ct").value,developer:document.getElementById("dv").value.trim()||"TechSomadhan",
+version:vr,size:sz,androidReq:document.getElementById("rq").value.trim(),updated:m[dt.getMonth()]+" "+dt.getFullYear(),
+rating:document.getElementById("rt").value.trim()||"5.0",modBadge:document.getElementById("md").value.trim(),featured:ft,
+icon:ic,shortDesc:sd,description:document.getElementById("ds").value.trim()||sd,
+features:document.getElementById("fe").value.split("\n").map(x=>x.trim()).filter(Boolean),
+screenshots:shots,downloadUrl:ul
+};
+if(edId){const idx=appsData.findIndex(x=>x.id===edId);if(idx>-1)appsData[idx]=obj;}else{appsData.unshift(obj);}
+await pushApps((edId?"Update ":"Add ")+nm);resetForm();renderList();
+}catch(e){msg("Error: "+e.message,0);}finally{b.disabled=0;}
+}
+
+async function pushApps(cMsg){
+const t=tkI.value.trim();
+const p=await fetch(`${API}/repos/${OW}/${RP}/contents/apps.json`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({message:cMsg,content:btoa(unescape(encodeURIComponent(JSON.stringify(appsData,null,2)))),sha:appsSha})});
+if(!p.ok)throw new Error("Failed to save apps.json!");
+const res=await p.json();appsSha=res.content.sha;
+msg("Success! "+cMsg+" completed. Refresh site in 1 min.",1);
+}
+
+async function saveSettings(){
+const t=tkI.value.trim();if(!t)return msg("Enter Token!",0);
+const b=document.getElementById("setBtn");b.disabled=1;msg("Saving settings...",1);
+try{
+const data={
+footerDesc:document.getElementById("sFoot").value.trim(),
+telegram:document.getElementById("sTg").value.trim(),
+contact:document.getElementById("sEmail").value.trim(),
+dmca:document.getElementById("sDmca").value.trim()
+};
+const body={message:"Update site settings",content:btoa(unescape(encodeURIComponent(JSON.stringify(data,null,2))))};
+if(setSha)body.sha=setSha;
+const p=await fetch(`${API}/repos/${OW}/${RP}/contents/settings.json`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});
+if(!p.ok)throw new Error("Failed to save settings!");
+const res=await p.json();setSha=res.content.sha;
+msg("Site settings saved successfully!",1);
+}catch(e){msg("Error: "+e.message,0);}finally{b.disabled=0;}
+}
+</script>
+</body>
+</html>
