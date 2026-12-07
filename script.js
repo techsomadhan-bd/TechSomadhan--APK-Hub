@@ -62,6 +62,8 @@ searchInput.addEventListener("input",e=>{searchQuery=e.target.value.trim();clear
 clearSearch.addEventListener("click",()=>{searchInput.value="";searchQuery="";clearSearch.classList.add("hidden");renderApps();});
 $("closeModal").addEventListener("click",()=>{appModal.classList.add("hidden");history.replaceState(null,"",location.pathname+location.search);});
 appModal.addEventListener("click",e=>{if(e.target===appModal){appModal.classList.add("hidden");history.replaceState(null,"",location.pathname+location.search);}});
+const dmcaLink=$("dmcaLink");
+if(dmcaLink)dmcaLink.addEventListener("click",e=>{e.preventDefault();alert(window.customDmca||"For copyright or content concerns, contact the site administrator using the contact details shown on this page.");});
 const requestModal=$("requestModal");
 $("requestAppBtn").addEventListener("click",()=>requestModal.classList.remove("hidden"));
 $("closeRequestModal").addEventListener("click",()=>requestModal.classList.add("hidden"));
