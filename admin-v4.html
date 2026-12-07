@@ -59,7 +59,7 @@ input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid
 <label>Featured Banner?</label><select id="ft"><option value="false">No</option><option value="true">Yes</option></select>
 <label>Icon Image URL (or upload from gallery)</label><input id="ic" placeholder="https://...">
 <input type="file" id="icF" accept="image/*">
-<label>APK Download URL (or upload &lt;25MB)</label><input id="ul" placeholder="https://...">
+<label>APK Download URL (use a GitHub file / Release link for large APKs; direct upload up to 25 MB)</label><input id="ul" type="url" placeholder="https://github.com/... or https://..."><small style="display:block;color:#94a3b8;margin-top:5px">Large APK? Upload it to this repository or a GitHub Release, then paste its download URL here. A blank URL creates a demo listing without a download button.</small>
 <input type="file" id="apF" accept=".apk">
 <label>Short Description *</label><input id="sd" placeholder="One line summary...">
 <label>Full Description</label><textarea id="ds" rows="2"></textarea>
@@ -183,9 +183,9 @@ const previousApps=appsData.map(a=>({...a}));
 let ic=document.getElementById("ic").value.trim(),ul=document.getElementById("ul").value.trim();
 const icF=document.getElementById("icF").files.item(0),apF=document.getElementById("apF").files.item(0),scFiles=document.getElementById("scF").files;
 if(icF)ic=await up(icF,"uploads/icons",t);
-if(!ic)ic="https://placehold."+"co/150x150/10b981/0b0f19?text="+encodeURIComponent(nm.slice(0,6));
+
 if(apF)ul=await up(apF,"uploads/apks",t);
-if(!ul){b.disabled=0;return msg("Provide APK link or file!",0);}
+if(ul){try{const parsed=new URL(ul);if(!["http:","https:"].includes(parsed.protocol))throw new Error();}catch(e){b.disabled=0;return msg("APK URL must be a valid HTTP or HTTPS link.",0);}}
 let shots=document.getElementById("sc").value.split(",").map(x=>x.trim()).filter(Boolean);
 for(let k=0;k<scFiles.length;k++){msg("Uploading screenshot "+(k+1)+"...",1);shots.push(await up(scFiles.item(k),"uploads/shots",t));}
 const ft=document.getElementById("ft").value==="true";if(ft)appsData.forEach(a=>a.featured=false);
