@@ -4,7 +4,7 @@
     "name": "Amar Taka",
     "category": "Tools",
     "developer": "TechSomadhan",
-    "version": "v1. 0.0",
+    "version": "v1.0.0",
     "size": "6.24 MB",
     "androidReq": "Android 7.0+",
     "updated": "Dec 2026",
@@ -34,21 +34,18 @@
     "androidReq": "Android 7.0+",
     "updated": "Dec 2026",
     "rating": "4.9",
-    "modBadge": "PRO UNLOCKED",
+    "modBadge": "DOWNLOAD LINK PENDING",
     "featured": false,
-    "icon": "https://placehold.co",
+    "icon": "",
     "shortDesc": "All-in-one professional video editor with unlocked templates, 4K export, and no watermark.",
-    "description": "CapCut is a free, all-in-one video editing app that helps you create incredible videos on your Android device with AI effects, keyframes, and smooth slow-motion.",
+    "description": "CapCut is a free, all-in-one video editing app that helps you create incredible videos on your Android device with AI effects, keyframes, and smooth slow-motion. Download link and media have not yet been supplied or verified by the site administrator.",
     "features": [
       "All Pro templates & filters unlocked",
       "Export up to 4K 60FPS without watermark",
       "No ads & smooth performance"
     ],
-    "screenshots": [
-      "https://placehold.co",
-      "https://placehold.co"
-    ],
-    "downloadUrl": "https://github.com"
+    "screenshots": [],
+    "downloadUrl": ""
   },
   {
     "id": "zarchiver-pro",
@@ -60,20 +57,18 @@
     "androidReq": "Android 6.0+",
     "updated": "Dec 2026",
     "rating": "4.8",
-    "modBadge": "PRO",
+    "modBadge": "DOWNLOAD LINK PENDING",
     "featured": false,
-    "icon": "https://placehold.co",
+    "icon": "",
     "shortDesc": "Fast and lightweight archive manager for ZIP, RAR, 7Z, and APK/OBB files.",
-    "description": "ZArchiver is a program for archive management. It has a simple and functional interface to extract, compress, and manage large game OBB files easily.",
+    "description": "ZArchiver is a program for archive management. It has a simple and functional interface to extract, compress, and manage large game OBB files easily. Download link and media have not yet been supplied or verified by the site administrator.",
     "features": [
       "Dark & Light themes unlocked",
       "Password storage & archive preview",
       "Multi-threading support for fast extraction"
     ],
-    "screenshots": [
-      "https://placehold.co"
-    ],
-    "downloadUrl": "https://github.com"
+    "screenshots": [],
+    "downloadUrl": ""
   },
   {
     "id": "minecraft-pe",
@@ -85,20 +80,18 @@
     "androidReq": "Android 8.0+",
     "updated": "Dec 2026",
     "rating": "4.9",
-    "modBadge": "FULL GAME",
+    "modBadge": "DOWNLOAD LINK PENDING",
     "featured": false,
-    "icon": "https://placehold.co",
+    "icon": "",
     "shortDesc": "Explore infinite worlds and build everything from the simplest of homes to the grandest of castles.",
-    "description": "Play in creative mode with unlimited resources or mine deep into the world in survival mode, crafting weapons and armor to fend off dangerous mobs.",
+    "description": "Play in creative mode with unlimited resources or mine deep into the world in survival mode, crafting weapons and armor to fend off dangerous mobs. Download link and media have not yet been supplied or verified by the site administrator.",
     "features": [
       "License verification removed",
       "Xbox Live sign-in working",
       "All skins & textures accessible"
     ],
-    "screenshots": [
-      "https://placehold.co"
-    ],
-    "downloadUrl": "https://github.com"
+    "screenshots": [],
+    "downloadUrl": ""
   },
   {
     "id": "telegram-x",
@@ -110,17 +103,17 @@
     "androidReq": "Android 7.0+",
     "updated": "Nov 2026",
     "rating": "4.7",
-    "modBadge": "OFFICIAL",
+    "modBadge": "DOWNLOAD LINK PENDING",
     "featured": false,
-    "icon": "https://placehold.co",
+    "icon": "",
     "shortDesc": "An alternative Telegram client based on TDLib, with higher speed and slick animations.",
-    "description": "Experience ultra-fast messaging, separate tabs for chats and calls, and advanced battery optimization.",
+    "description": "Experience ultra-fast messaging, separate tabs for chats and calls, and advanced battery optimization. Download link and media have not yet been supplied or verified by the site administrator.",
     "features": [
       "Fast TDLib engine",
       "Smooth 120Hz animations",
       "Multi-account support"
     ],
     "screenshots": [],
-    "downloadUrl": "https://github.com"
+    "downloadUrl": ""
   }
 ]
