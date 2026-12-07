@@ -174,6 +174,7 @@ if(!t||!nm||!vr||!sz||!sd)return msg("Fill all * fields!",0);
 if(!appsSha){await loadAll();if(!appsSha)return msg("Could not load apps.json. Please reload before saving.",0);}
 const b=document.getElementById("pubBtn");b.disabled=1;msg("Saving...",1);
 try{
+const previousApps=appsData.map(a=>({...a}));
 let ic=document.getElementById("ic").value.trim(),ul=document.getElementById("ul").value.trim();
 const icF=document.getElementById("icF").files.item(0),apF=document.getElementById("apF").files.item(0),scFiles=document.getElementById("scF").files;
 if(icF)ic=await up(icF,"uploads/icons",t);
@@ -196,7 +197,7 @@ screenshots:shots,downloadUrl:ul
 };
 if(edId){const idx=appsData.findIndex(x=>x.id===edId);if(idx>-1)appsData[idx]=obj;}else{appsData.unshift(obj);}
 await pushApps((edId?"Update ":"Add ")+nm);resetForm();renderList();
-}catch(e){msg("Error: "+e.message,0);}finally{b.disabled=0;}
+}catch(e){if(typeof previousApps!=="undefined"){appsData=previousApps;renderList();}msg("Error: "+e.message,0);}finally{b.disabled=0;}
 }
 
 async function pushApps(cMsg){
