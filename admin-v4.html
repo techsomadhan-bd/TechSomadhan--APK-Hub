@@ -93,6 +93,10 @@ document.getElementById("t2").classList.toggle("active",n===2);
 }
 const b64=f=>new Promise((r,j)=>{const x=new FileReader();x.readAsDataURL(f);x.onload=()=>r(x.result.split(",").pop());x.onerror=j;});
 async function up(f,dir,t){
+if(!f)throw new Error("No file selected.");
+if(f.size>25*1024*1024)throw new Error("File exceeds the 25 MB upload limit.");
+if(dir==="uploads/apks"&&!f.name.toLowerCase().endsWith(".apk"))throw new Error("Only APK files are allowed.");
+if(dir!=="uploads/apks"&&!f.type.startsWith("image/"))throw new Error("Select a valid image file.");
 const fn=Date.now()+"_"+Math.floor(Math.random()*99)+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_"),p=dir+"/"+fn,c=await b64(f);
 const r=await fetch(`${API}/repos/${OW}/${RP}/contents/${p}`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({message:"Upload "+fn,content:c})});
 if(!r.ok)throw new Error("Upload failed (Max 25MB)");return `${RAW}/${OW}/${RP}/main/${p}`;
@@ -216,7 +220,7 @@ dmca:document.getElementById("sDmca").value.trim()
 const body={message:"Update site settings",content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data,null,2))))};
 if(setSha)body.sha=setSha;
 const p=await fetch(`${API}/repos/${OW}/${RP}/contents/settings.json`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify(body)});
-if(!p.ok)throw new Error("Failed to save settings!");
+if(!p.ok)throw new Error("Failed to save settings (HTTP "+p.status+").");
 const res=await p.json();setSha=res.content.sha;
 msg("Site settings saved successfully!",1);
 }catch(e){msg("Error: "+e.message,0);}finally{b.disabled=0;}
