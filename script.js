@@ -13,6 +13,8 @@ const appModal = document.getElementById("appModal");
 const modalBody = document.getElementById("modalBody");
 
 document.getElementById("year").textContent = new Date().getFullYear();
+function esc(v){return String(v==null?"":v).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/\x27/g,"&#39;");}
+function safeHttpUrl(v){try{const u=new URL(String(v||""),location.href);return (u.protocol==="https:"||u.protocol==="http:")?u.href:"";}catch(e){return "";}}
 
 async function loadSiteSettings() {
   try {
@@ -22,7 +24,7 @@ async function loadSiteSettings() {
     if (s.siteTitle) document.title = s.siteTitle;
     if (s.brandFirst && s.brandSecond) {
       document.querySelectorAll(".brand-text").forEach(el => {
-        el.innerHTML = `${s.brandFirst}<span>${s.brandSecond}</span>`;
+        el.innerHTML = `${${esc(s.brandFirst)}<span>${esc(s.brandSecond)}</span>`;
       });
     }
     if (s.footerDesc) {
@@ -55,7 +57,7 @@ async function loadApps() {
     renderApps();
     checkUrlHash();
   } catch (error) {
-    appsGrid.innerHTML = `<p style="color:#ef4444;">Failed to load apps.json. Please refresh the page.</p>`;
+    appsGrid.textContent = "Failed to load apps.json. Please refresh the page.";
   }
 }
 
@@ -70,18 +72,18 @@ function renderHero() {
     <div class="hero-card">
       <div class="hero-info">
         <span class="featured-tag"><i class="fa-solid fa-fire"></i> Featured Release</span>
-        <h1>${featured.name} <span style="font-size:1rem; color:var(--accent);">(${featured.version})</span></h1>
-        <p>${featured.shortDesc}</p>
+        <h1>${esc(featured.name)} <span style="font-size:1rem; color:var(--accent);">(${esc(featured.version)})</span></h1>
+        <p>${esc(featured.shortDesc)}</p>
         <div class="hero-meta">
-          <span><i class="fa-solid fa-hard-drive"></i> ${featured.size}</span>
-          <span><i class="fa-brands fa-android"></i> ${featured.androidReq}</span>
-          <span><i class="fa-solid fa-star text-accent"></i> ${featured.rating}</span>
+          <span><i class="fa-solid fa-hard-drive"></i> ${esc(featured.size)}</span>
+          <span><i class="fa-brands fa-android"></i> ${esc(featured.androidReq)}</span>
+          <span><i class="fa-solid fa-star text-accent"></i> ${esc(featured.rating)}</span>
         </div>
         <button class="btn-primary" onclick="openAppDetails('${featured.id}')">
           <i class="fa-solid fa-download"></i> Download APK Now
         </button>
       </div>
-      <img src="${featured.icon}" alt="${featured.name}" class="hero-icon" />
+      <img src="${esc(safeHttpUrl(featured.icon))}" alt="${esc(featured.name)}" class="hero-icon" />
     </div>
   `;
 }
@@ -109,20 +111,20 @@ function renderApps() {
   appsGrid.innerHTML = filtered.map(app => `
     <div class="app-card" onclick="openAppDetails('${app.id}')">
       <div class="app-card-top">
-        <img src="${app.icon}" alt="${app.name}" class="app-icon" loading="lazy" />
+        <img src="${esc(safeHttpUrl(app.icon))}" alt="${esc(app.name)}" class="app-icon" loading="lazy" />
         <div class="app-details">
-          <span class="app-cat">${app.category}</span>
-          <h3>${app.name}</h3>
+          <span class="app-cat">${esc(app.category)}</span>
+          <h3>${esc(app.name)}</h3>
           <div class="app-meta-row">
-            <span>${app.version}</span>
+            <span>${esc(app.version)}</span>
             <span>•</span>
-            <span>${app.size}</span>
-            ${app.modBadge ? `<span class="mod-tag">${app.modBadge}</span>` : ""}
+            <span>${esc(app.size)}</span>
+            ${app.modBadge ? `<span class="mod-tag">${esc(app.modBadge)}</span>` : ""}
           </div>
         </div>
       </div>
       <div class="app-card-footer">
-        <span class="rating"><i class="fa-solid fa-star"></i> ${app.rating}</span>
+        <span class="rating"><i class="fa-solid fa-star"></i> ${esc(app.rating)}</span>
         <button class="btn-primary">
           <i class="fa-solid fa-arrow-down"></i> Get APK
         </button>
@@ -138,41 +140,41 @@ function openAppDetails(appId) {
   window.location.hash = `app=${app.id}`;
 
   const screenshotsHtml = (app.screenshots || [])
-    .map(src => `<img src="${src}" alt="Screenshot" loading="lazy" />`)
+    .map(src => `<img src="${esc(safeHttpUrl(src))}" alt="Screenshot" loading="lazy" />`)
     .join("");
 
   const featuresHtml = (app.features || [])
-    .map(feat => `<li>${feat}</li>`)
+    .map(feat => `<li>${esc(feat)}</li>`)
     .join("");
 
   modalBody.innerHTML = `
     <div class="modal-header-info">
-      <img src="${app.icon}" alt="${app.name}" />
+      <img src="${esc(safeHttpUrl(app.icon))}" alt="${esc(app.name)}" />
       <div>
-        <span class="app-cat">${app.category}</span>
-        <h2>${app.name}</h2>
-        <p style="color:var(--text-secondary); font-size:0.9rem;">By ${app.developer} • Updated ${app.updated}</p>
+        <span class="app-cat">${esc(app.category)}</span>
+        <h2>${esc(app.name)}</h2>
+        <p style="color:var(--text-secondary); font-size:0.9rem;">By ${esc(app.developer)} • Updated ${esc(app.updated)}</p>
       </div>
     </div>
 
     <div class="specs-grid">
-      <div class="spec-item"><span>Version</span><strong>${app.version}</strong></div>
-      <div class="spec-item"><span>File Size</span><strong>${app.size}</strong></div>
-      <div class="spec-item"><span>Requires</span><strong>${app.androidReq}</strong></div>
+      <div class="spec-item"><span>Version</span><strong>${esc(app.version)}</strong></div>
+      <div class="spec-item"><span>File Size</span><strong>${esc(app.size)}</strong></div>
+      <div class="spec-item"><span>Requires</span><strong>${esc(app.androidReq)}</strong></div>
       <div class="spec-item"><span>Status</span><strong class="text-accent">${app.modBadge || "Not independently verified"}</strong></div>
     </div>
 
     ${screenshotsHtml ? `<h4>Screenshots</h4><div class="screenshots-row">${screenshotsHtml}</div>` : ""}
 
     <h4>About this App</h4>
-    <p style="color:var(--text-secondary); font-size:0.94rem; margin: 8px 0 16px;">${app.description}</p>
+    <p style="color:var(--text-secondary); font-size:0.94rem; margin: 8px 0 16px;">${esc(app.description)}</p>
 
     ${featuresHtml ? `<h4>Key & Mod Features</h4><ul class="features-list">${featuresHtml}</ul>` : ""}
 
     <div class="download-box" id="downloadArea">
       <p style="font-size:0.88rem; margin-bottom:12px;"><i class="fa-solid fa-shield-check text-accent"></i> Download link provided by the uploader</p>
-      <button class="btn-primary full-width" onclick="startSafeDownload('${app.downloadUrl}', '${app.name}')">
-        <i class="fa-solid fa-cloud-arrow-down"></i> Download ${app.name} (${app.size})
+      <button class="btn-primary full-width" onclick="startSafeDownload('${app.downloadUrl}', '${esc(app.name)}')">
+        <i class="fa-solid fa-cloud-arrow-down"></i> Download ${esc(app.name)} (${esc(app.size)})
       </button>
     </div>
   `;
