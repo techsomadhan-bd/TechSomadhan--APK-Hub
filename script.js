@@ -1,5 +1,6 @@
 "use strict";
 let allApps = [], currentCategory = "All", searchQuery = "";
+let activeNotices = [], activeNoticeIndex = 0;
 const $ = id => document.getElementById(id);
 const appsGrid=$("appsGrid"), heroSection=$("heroSection"), appCountBadge=$("appCountBadge"), gridTitle=$("gridTitle"), emptyState=$("emptyState"), searchInput=$("searchInput"), clearSearch=$("clearSearch"), appModal=$("appModal"), modalBody=$("modalBody");
 $("year").textContent = new Date().getFullYear();
@@ -29,7 +30,34 @@ async function loadSiteSettings(){
   const contact=String(s.contactEmail||s.contact||"");const em=$("footerContact");
   if(em&&contact){em.textContent=contact;if(contact.includes("@"))em.href="mailto:"+contact;else em.removeAttribute("href");em.hidden=false;}
   if(s.dmcaText||s.dmca)window.customDmca=String(s.dmcaText||s.dmca);
+  window.siteNotices=(Array.isArray(s.notices)?s.notices:[]).filter(n=>n&&n.enabled===true&&String(n.title||"").trim()&&String(n.message||"").trim()).slice(0,2);
  }catch(e){console.error("Settings load failed",e);}
+}
+function showNoticePopup(){
+ try{if(sessionStorage.getItem("techsomadhan-notices-seen")==="1")return;}catch(e){}
+ activeNotices=Array.isArray(window.siteNotices)?window.siteNotices.slice(0,2):[];
+ if(!activeNotices.length)return;
+ activeNoticeIndex=0;
+ window.setTimeout(renderActiveNotice,700);
+}
+function renderActiveNotice(){
+ const item=activeNotices[activeNoticeIndex];
+ if(!item){finishNotices();return;}
+ $("noticeTitle").textContent=String(item.title||"TechSomadhan update");
+ $("noticeMessage").textContent=String(item.message||"");
+ const action=$("noticeAction");
+ const app=allApps.find(a=>a.id===item.appId);
+ action.classList.toggle("hidden",!app);
+ action.textContent=String(item.buttonText||"Explore app");
+ $("noticeModal").classList.remove("hidden");
+}
+function finishNotices(){
+ $("noticeModal").classList.add("hidden");
+ try{sessionStorage.setItem("techsomadhan-notices-seen","1");}catch(e){}
+}
+function advanceNotice(){
+ activeNoticeIndex++;
+ if(activeNoticeIndex<activeNotices.length)renderActiveNotice();else finishNotices();
 }
 async function loadApps(){
  try{
@@ -78,7 +106,10 @@ function openAppDetails(id){
  const shots=a.screenshots.map(src=>{const u=safeUrl(src);return u?'<img src="'+esc(u)+'" alt="'+esc(a.name)+' screenshot" loading="lazy">':"";}).join("");
  const features=a.features.map(x=>"<li>"+esc(x)+"</li>").join("");
  const download=safeUrl(a.downloadUrl);
- modalBody.innerHTML='<div class="modal-header-info">'+iconMarkup(a.icon,a.name,"modal-app-icon")+'<div><span class="app-cat">'+esc(a.category)+'</span><h2>'+esc(a.name)+'</h2><p class="modal-developer">By '+esc(a.developer)+' · Updated '+esc(a.updated)+'</p></div></div><div class="specs-grid"><div class="spec-item"><span>Version</span><strong>'+esc(a.version)+'</strong></div><div class="spec-item"><span>File size</span><strong>'+esc(a.size)+'</strong></div><div class="spec-item"><span>Android</span><strong>'+esc(a.androidReq)+'</strong></div><div class="spec-item"><span>Listing</span><strong>Official site listing</strong></div></div>'+(shots?'<h4>Screenshots</h4><div class="screenshots-row">'+shots+'</div>':"")+'<h4>About this app</h4><p class="app-description">'+esc(a.description||a.shortDesc)+'</p>'+(features?'<h4>Key features</h4><ul class="features-list">'+features+'</ul>':"")+'<div class="download-box"><div class="download-symbol"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3>Download '+esc(a.name)+'</h3><p>Check the app details and Android version before installing. Only download apps you trust.</p>'+(download?'<a class="btn-primary full-width" href="'+esc(download)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-download" aria-hidden="true"></i> Download APK · '+esc(a.size)+'</a>':'<p role="status">Download link is not available yet.</p>')+'</div>';
+ const requestedType=download?new URL(download).pathname.toLowerCase().split(".").pop():"app";
+ const downloadType=["apk","xapk","apkm","apks"].includes(requestedType)?requestedType:"app";
+ const installHint=downloadType==="apk"?"Install this APK using Android package installer.":"Install TechSomadhan Installer first, then open this split package.";
+ modalBody.innerHTML='<div class="modal-header-info">'+iconMarkup(a.icon,a.name,"modal-app-icon")+'<div><span class="app-cat">'+esc(a.category)+'</span><h2>'+esc(a.name)+'</h2><p class="modal-developer">By '+esc(a.developer)+' · Updated '+esc(a.updated)+'</p></div></div><div class="specs-grid"><div class="spec-item"><span>Version</span><strong>'+esc(a.version)+'</strong></div><div class="spec-item"><span>File size</span><strong>'+esc(a.size)+'</strong></div><div class="spec-item"><span>Android</span><strong>'+esc(a.androidReq)+'</strong></div><div class="spec-item"><span>Listing</span><strong>Official site listing</strong></div></div>'+(shots?'<h4>Screenshots</h4><div class="screenshots-row">'+shots+'</div>':"")+'<h4>About this app</h4><p class="app-description">'+esc(a.description||a.shortDesc)+'</p>'+(features?'<h4>Key features</h4><ul class="features-list">'+features+'</ul>':"")+'<div class="download-box"><div class="download-symbol"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></div><h3>Download '+esc(a.name)+'</h3><p>Check the app details and Android version before installing. Only download apps you trust.</p><p class="install-hint">'+esc(installHint)+'</p>'+(download?'<a class="btn-primary full-width" href="'+esc(download)+'" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-download" aria-hidden="true"></i> Download '+esc(downloadType.toUpperCase())+' · '+esc(a.size)+'</a>':'<p role="status">Download link is not available yet.</p>')+'</div>';
  appModal.classList.remove("hidden");$("closeModal").focus();
 }
 appsGrid.addEventListener("click",e=>{const el=e.target.closest("[data-open-app]");if(el)openAppDetails(el.dataset.openApp);});
@@ -95,8 +126,12 @@ clearSearch.addEventListener("click",()=>{searchInput.value="";searchQuery="";cl
 $("closeModal").addEventListener("click",closeAppDetails);
 appModal.addEventListener("click",e=>{if(e.target===appModal)closeAppDetails();});
 document.addEventListener("keydown",e=>{
- if(e.key==="Escape"){if(!appModal.classList.contains("hidden"))closeAppDetails();}
+ if(e.key==="Escape"){if(!appModal.classList.contains("hidden"))closeAppDetails();else if(!$("noticeModal").classList.contains("hidden"))advanceNotice();}
 });
+$("noticeClose").addEventListener("click",advanceNotice);
+$("noticeDismiss").addEventListener("click",advanceNotice);
+$("noticeModal").addEventListener("click",e=>{if(e.target===$("noticeModal"))advanceNotice();});
+$("noticeAction").addEventListener("click",()=>{const app=allApps.find(a=>a.id===activeNotices[activeNoticeIndex]?.appId);finishNotices();if(app)openAppDetails(app.id);});
 const dmcaLink=$("dmcaLink");
 if(dmcaLink)dmcaLink.addEventListener("click",e=>{e.preventDefault();alert(window.customDmca||"App information and download links are provided by the site administrator. Always review permissions and install only software from sources you trust.");});
 $("themeToggle").addEventListener("click",()=>{
@@ -108,4 +143,4 @@ function resetHome(e){
  if(e)e.preventDefault();currentCategory="All";searchQuery="";searchInput.value="";clearSearch.classList.add("hidden");renderCategories();renderApps();window.scrollTo({top:0,behavior:"smooth"});
 }
 try{setTheme(localStorage.getItem("techsomadhan-theme")||"dark");}catch(e){setTheme("dark");}
-loadSiteSettings();loadApps();
+Promise.all([loadSiteSettings(),loadApps()]).then(showNoticePopup);
