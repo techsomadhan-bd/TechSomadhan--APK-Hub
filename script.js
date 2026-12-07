@@ -27,7 +27,7 @@ async function loadSiteSettings(){
   const tg=$("telegramLink"),tgUrl=safeUrl(s.telegramUrl||s.telegram);
   if(tg&&tgUrl&&tgUrl!=="https://t.me/")tg.href=tgUrl;else if(tg)tg.hidden=true;
   const contact=String(s.contactEmail||s.contact||"");const em=$("footerContact");
-  if(em&&contact){em.textContent=contact;em.href="mailto:"+contact;em.hidden=false;}
+  if(em&&contact){em.textContent=contact;if(contact.includes("@"))em.href="mailto:"+contact;else em.removeAttribute("href");em.hidden=false;}
   if(s.dmcaText||s.dmca)window.customDmca=String(s.dmcaText||s.dmca);
  }catch(e){console.error("Settings load failed",e);}
 }
