@@ -43,7 +43,7 @@ jobs:
           NODE
       - name: Ensure admin token is not persisted
         run: |
-          if grep -E 'localStorage\.(setItem|getItem)\(["'\"']ts_tk' admin-v4.html; then
+          if grep -E 'localStorage\.(setItem|getItem)' admin-v4.html; then
             echo "Admin token persistence detected"
             exit 1
           fi
