@@ -19,6 +19,7 @@ input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid
 .btn-ed{background:#f59e0b;color:#0b0f19;padding:6px 10px;border:0;border-radius:6px;cursor:pointer;font-size:12px;font-weight:700}
 .app-item{display:flex;justify-content:space-between;align-items:center;background:#1a2336;padding:10px;border-radius:8px;margin-top:8px;border:1px solid #2a364f}
 #st{margin-top:12px;padding:10px;border-radius:8px;display:none;font-size:13px}
+.notice-admin{margin-top:16px;padding:12px;border:1px solid #2a364f;border-radius:12px;background:#101827}.notice-admin h3{margin:0 0 8px;color:#10b981;font-size:15px}.notice-card{padding:10px 0;border-top:1px solid #263147}.notice-card:first-of-type{border-top:0}.notice-card input[type=checkbox]{width:auto;margin:0}.notice-card textarea{margin-top:5px}
 .hide{display:none}
 </style>
 </head>
@@ -59,8 +60,8 @@ input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid
 <label>Featured Banner?</label><select id="ft"><option value="false">No</option><option value="true">Yes</option></select>
 <label>Icon Image URL (or upload from gallery)</label><input id="ic" placeholder="https://...">
 <input type="file" id="icF" accept="image/*">
-<label>APK Download URL (use a GitHub file / Release link for large APKs; direct upload up to 25 MB)</label><input id="ul" type="url" placeholder="https://github.com/... or https://..."><small style="display:block;color:#94a3b8;margin-top:5px">Large APK? Attach it to a GitHub Release, then paste the release asset download URL here. A blank URL creates a demo listing without a download button.</small>
-<input type="file" id="apF" accept=".apk">
+<label>App Package Download URL (APK / XAPK / APKM / APKS)</label><input id="ul" type="url" placeholder="https://github.com/... or https://..."><small style="display:block;color:#94a3b8;margin-top:5px">Upload APK, XAPK, APKM or APKS directly up to 25 MB, or paste a GitHub Release asset URL for larger packages.</small>
+<input type="file" id="apF" accept=".apk,.xapk,.apkm,.apks">
 <label>Short Description *</label><input id="sd" placeholder="One line summary...">
 <label>Full Description</label><textarea id="ds" rows="2"></textarea>
 <label>Features (one per line)</label><textarea id="fe" rows="3"></textarea>
@@ -75,6 +76,12 @@ input,select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid
 <label>Telegram Channel/Group Link</label><input id="sTg" placeholder="https://t.me/yourchannel">
 <label>Contact Email / Address</label><input id="sEmail" placeholder="support@techsomadhan.com">
 <label>DMCA & Disclaimer Text</label><textarea id="sDmca" rows="3"></textarea>
+<div class="notice-admin">
+<h3>Homepage Pop-up Notices (up to 2)</h3>
+<p style="color:#94a3b8;font-size:12px;margin:0 0 8px">Show a short announcement or promote one of your published apps. Visitors can close the pop-up. Each active notice appears once per browser session.</p>
+<div class="notice-card"><h4>Notice 1</h4><label style="display:flex;align-items:center;gap:8px"><input id="n1Enabled" type="checkbox"> Enable notice 1</label><label>Title</label><input id="n1Title" maxlength="90" placeholder="New app available!"><label>Message</label><textarea id="n1Message" rows="2" maxlength="350" placeholder="Write a short announcement..."></textarea><label>Promote an app (optional)</label><select id="n1AppId"><option value="">No app link — announcement only</option></select><label>Button text</label><input id="n1ButtonText" maxlength="32" placeholder="Explore app"></div>
+<div class="notice-card"><h4>Notice 2</h4><label style="display:flex;align-items:center;gap:8px"><input id="n2Enabled" type="checkbox"> Enable notice 2</label><label>Title</label><input id="n2Title" maxlength="90" placeholder="Important update"><label>Message</label><textarea id="n2Message" rows="2" maxlength="350" placeholder="Write a short announcement..."></textarea><label>Promote an app (optional)</label><select id="n2AppId"><option value="">No app link — announcement only</option></select><label>Button text</label><input id="n2ButtonText" maxlength="32" placeholder="Explore app"></div>
+</div>
 <button class="btn" id="setBtn" onclick="saveSettings()">Save Site Settings</button>
 </div>
 </div>
@@ -95,7 +102,7 @@ const b64=f=>new Promise((r,j)=>{const x=new FileReader();x.readAsDataURL(f);x.o
 async function up(f,dir,t){
 if(!f)throw new Error("No file selected.");
 if(f.size>25*1024*1024)throw new Error("File exceeds the 25 MB upload limit.");
-if(dir==="uploads/apks"&&!f.name.toLowerCase().endsWith(".apk"))throw new Error("Only APK files are allowed.");
+if(dir==="uploads/apks"&&![".apk",".xapk",".apks",".apkm"].some(ext=>f.name.toLowerCase().endsWith(ext)))throw new Error("Only APK, XAPK, APKM or APKS files are allowed.");
 if(dir!=="uploads/apks"&&!f.type.startsWith("image/"))throw new Error("Select a valid image file.");
 const fn=Date.now()+"_"+Math.floor(Math.random()*99)+"_"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_"),p=dir+"/"+fn,c=await b64(f);
 const r=await fetch(`${API}/repos/${OW}/${RP}/contents/${p}`,{method:"PUT",headers:{"Authorization":"Bearer "+t,"Content-Type":"application/json"},body:JSON.stringify({message:"Upload "+fn,content:c})});
@@ -111,6 +118,7 @@ if(!g.ok)throw new Error("Invalid Token or apps.json missing!");
 const d=await g.json();appsSha=d.sha;
 appsData=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(d.content.replace(/\s/g,"")),c=>c.charCodeAt(0))));if(!Array.isArray(appsData))throw new Error("apps.json must contain an array.");
 renderList();
+renderNoticeAppOptions();
 
 const gs=await fetch(`${API}/repos/${OW}/${RP}/contents/settings.json`,{headers:{"Authorization":"Bearer "+t}});
 if(gs.ok){
@@ -120,7 +128,8 @@ document.getElementById("sFoot").value=st.footerDesc||"";
 document.getElementById("sTg").value=st.telegram||"";
 document.getElementById("sEmail").value=st.contact||"";
 document.getElementById("sDmca").value=st.dmca||"";
-}
+populateNotices(st.notices||[]);
+}else{populateNotices([]);}
 msg("Loaded "+appsData.length+" apps successfully!",1);
 }catch(e){msg("Error: "+e.message,0);}
 }
@@ -214,6 +223,13 @@ const res=await p.json();appsSha=res.content.sha;
 msg("Success! "+cMsg+" completed. Refresh site in 1 min.",1);
 }
 
+function renderNoticeAppOptions(){
+ [1,2].forEach(n=>{const select=document.getElementById("n"+n+"AppId");if(!select)return;const current=select.value;select.replaceChildren(new Option("No app link — announcement only",""));appsData.forEach(app=>{const option=new Option(app.name+" ("+app.version+")",app.id);select.add(option);});select.value=current;});
+}
+function populateNotices(notices){
+ [1,2].forEach(n=>{const item=Array.isArray(notices)?notices[n-1]||{}:{};document.getElementById("n"+n+"Enabled").checked=item.enabled===true;document.getElementById("n"+n+"Title").value=item.title||"";document.getElementById("n"+n+"Message").value=item.message||"";document.getElementById("n"+n+"AppId").value=item.appId||"";document.getElementById("n"+n+"ButtonText").value=item.buttonText||"Explore app";});
+}
+
 async function saveSettings(){
 const t=tkI.value.trim();if(!t)return msg("Enter Token!",0);
 const b=document.getElementById("setBtn");b.disabled=1;msg("Saving settings...",1);
@@ -222,7 +238,8 @@ const data={
 footerDesc:document.getElementById("sFoot").value.trim(),
 telegram:document.getElementById("sTg").value.trim(),
 contact:document.getElementById("sEmail").value.trim(),
-dmca:document.getElementById("sDmca").value.trim()
+dmca:document.getElementById("sDmca").value.trim(),
+notices:[1,2].map(n=>({id:"notice-"+n,enabled:document.getElementById("n"+n+"Enabled").checked,title:document.getElementById("n"+n+"Title").value.trim(),message:document.getElementById("n"+n+"Message").value.trim(),appId:document.getElementById("n"+n+"AppId").value,buttonText:document.getElementById("n"+n+"ButtonText").value.trim()||"Explore app"}))
 };
 const body={message:"Update site settings",content:btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(data,null,2))))};
 if(setSha)body.sha=setSha;
