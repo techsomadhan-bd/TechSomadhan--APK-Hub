@@ -2,27 +2,31 @@
 
 Live website: https://techsomadhan-bd.github.io/TechSomadhan--APK-Hub/
 
-TechSomadhan is a static Android app directory hosted on GitHub Pages.
+TechSomadhan is a static Android app catalogue hosted on GitHub Pages. The repository itself stores the catalogue, public settings, images and APK files; no separate database or request backend is required for the current design.
 
 ## Project files
 - `index.html` — storefront markup
 - `style.css` — storefront styling
 - `script.js` — app listing, search, categories, settings and downloads
-- `apps.json` — app catalogue data
-- `settings.json` — public website settings (do not put secrets here)
+- `apps.json` — app catalogue data stored in GitHub
+- `settings.json` — public website settings (never store secrets here)
 - `admin-v4.html` — browser-based GitHub Contents API management page
 - `uploads/` — uploaded icons, screenshots and APK files
 
-## Managing content
-The admin page uses a GitHub token entered by the administrator to read and update repository contents. Use a fine-grained token restricted to this repository and grant only the permissions required for the operations you perform. Do not save tokens in shared devices, commit them, or paste them into public issues or chats. Revoke the token when it is no longer needed.
+## Adding and updating apps
+1. Open the admin page and enter a fine-grained GitHub token restricted to this repository.
+2. Add app information, then either upload a small APK (the admin uploader currently allows files up to 25 MB) or paste a direct HTTP/HTTPS download URL.
+3. For larger APKs, upload the file to the repository using GitHub's file interface or attach it to a GitHub Release, then paste the resulting download URL into the APK URL field.
+4. Keep the catalogue record in `apps.json`. An empty download URL is allowed and displays a demo listing without a download button.
 
-Changes committed to the default branch are published by GitHub Pages after the Pages build completes. Keep changes small, review the commit history, and avoid committing credentials.
+The site reads `apps.json` and `settings.json` directly from the GitHub Pages repository. GitHub is the content store; there is no separate database.
 
-## Important download and content notes
-- Download links are supplied by the site administrator/uploader. The site does not perform malware scanning or independently verify APK authenticity.
-- Check every APK's source, signature and integrity before publishing.
-- Some catalogue entries may be placeholders until a real icon, screenshot and download URL are supplied.
-- App requests submitted by the current static form are not stored on a server.
+## Security and file limits
+- Never save, commit, or share GitHub tokens. The admin page keeps the entered token in page memory only; it is not stored in LocalStorage.
+- The admin browser uploader is limited to 25 MB per file. GitHub also enforces per-file and repository limits; use GitHub Releases or another direct host for files too large for repository upload.
+- Download URLs are supplied by the administrator. The site does not perform malware scanning or independently verify APK authenticity or signatures.
+- Confirm that you have the right to distribute each APK and that the download URL is correct before publishing it.
 
-## Site settings
-`settings.json` contains public presentation settings only. Never put API tokens, passwords, private keys or other credentials in this file.
+## Demo catalogue and requests
+Some app entries are demo records used to test the catalogue layout. They intentionally have no download URL until one is added by the administrator.
+The app-request form is a front-end preview only; requests are not stored or sent anywhere.
