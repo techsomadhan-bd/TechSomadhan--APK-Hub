@@ -186,9 +186,19 @@ class MainActivity : Activity() {
                 val stage = File(cacheDir, "package_" + System.currentTimeMillis()).apply { mkdirs() }
                 val prepared = if (name.endsWith(".apk")) {
                     val apk = File(stage, "input.apk")
-                    contentResolver.openInputStream(uri)?.use { input -> FileOutputStream(apk).use { input.copyTo(it, 64 * 1024) } }
-                        ?: throw IllegalArgumentException("Could not read the selected file.")
-                    if (apk.length() > maxBytes) throw IllegalArgumentException("The selected APK is too large.")
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        FileOutputStream(apk).use { output ->
+                            val buffer = ByteArray(64 * 1024)
+                            var total = 0L
+                            while (true) {
+                                val read = input.read(buffer)
+                                if (read < 0) break
+                                total += read
+                                if (total > maxBytes) throw IllegalArgumentException("The selected APK is too large.")
+                                output.write(buffer, 0, read)
+                            }
+                        }
+                    } ?: throw IllegalArgumentException("Could not read the selected file.")
                     validateApks(listOf(apk), emptyList(), stage)
                 } else if (listOf(".xapk", ".apkm", ".apks", ".zip").any { name.endsWith(it) }) {
                     val archive = File(stage, "input.package")
@@ -255,9 +265,9 @@ class MainActivity : Activity() {
             }
         }
         if (apks.isEmpty()) throw IllegalArgumentException("No APK files were found inside this archive.")
-        val splitEntries = apks.filter { it.first.contains("/splits/") || it.first.startsWith("splits/") }
-        val selected = if (splitEntries.isNotEmpty()) splitEntries else apks
-        return validateApks(selected.map { it.second }, obbs, stage)
+        // Keep root-level base.apk together with any split APKs stored under splits/.
+        // validateApks() rejects competing base APK variants and mismatched packages.
+        return validateApks(apks.map { it.second }, obbs, stage)
     }
 
     private fun validateApks(files: List<File>, obbs: List<File>, stage: File): PreparedInstall {
