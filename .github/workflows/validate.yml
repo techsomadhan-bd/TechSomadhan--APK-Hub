@@ -49,11 +49,16 @@ jobs:
           }
           if (apps.length === 0) throw new Error('The live catalogue must contain at least one real app');
           const html = fs.readFileSync('index.html', 'utf8');
-          for (const id of ['heroSection', 'categoryList', 'appsGrid', 'appModal', 'themeToggle', 'footerDesc']) {
+          for (const id of ['heroSection', 'categoryList', 'appsGrid', 'appModal', 'noticeModal', 'themeToggle', 'footerDesc']) {
             if (!html.includes('id="' + id + '"')) throw new Error('Missing storefront element: ' + id);
           }
           if (html.includes('requestModal') || html.includes('requestAppBtn')) throw new Error('Inactive request UI must not be shipped');
           if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings.json must be an object');
+          if (settings.notices !== undefined && (!Array.isArray(settings.notices) || settings.notices.length > 2)) throw new Error('settings.notices must contain at most two entries');
+          for (const notice of settings.notices || []) {
+            if (notice.enabled && (!String(notice.title || '').trim() || !String(notice.message || '').trim())) throw new Error('Enabled notices need a title and message');
+            if (notice.appId && !ids.includes(notice.appId)) throw new Error('Notice references an unknown app: ' + notice.appId);
+          }
           console.log('Validated ' + apps.length + ' app records and site settings.');
           NODE
       - name: Ensure admin token is not persisted
