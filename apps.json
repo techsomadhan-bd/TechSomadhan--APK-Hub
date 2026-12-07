@@ -1,5 +1,30 @@
 [
   {
+    "id": "amar-taka-517",
+    "name": "Amar Taka",
+    "category": "Tools",
+    "developer": "TechSomadhan",
+    "version": "v1. 0.0",
+    "size": "6.24 MB",
+    "androidReq": "Android 7.0+",
+    "updated": "Dec 2026",
+    "rating": "4.9",
+    "modBadge": "FREE & NO ADS",
+    "featured": true,
+    "icon": "https://raw.githubusercontent.com/techsomadhan-bd/TechSomadhan--APK-Hub/main/uploads/icons/1796681064117_99917.png",
+    "shortDesc": "Smart, fast, and offline daily income, expense, and personal budget tracker app for Android.",
+    "description": "Hisab Nikash is an easy-to-use, lightweight, and secure personal finance and daily expense manager app. Keep track of your daily income, expenses, savings, and lending/borrowing records effortlessly without any internet connection. Designed with a clean interface so anyone can manage their daily or monthly budget in seconds.",
+    "features": [
+      "Easy-to-use, lightweight, and secure personal finance manager",
+      "Track daily income, expenses, and savings effortlessly",
+      "Manage lending and borrowing (Dena-Pawna) records easily",
+      "Works 100% offline without any internet connection",
+      "Clean interface to manage daily or monthly budgets in seconds"
+    ],
+    "screenshots": [],
+    "downloadUrl": "https://raw.githubusercontent.com/techsomadhan-bd/TechSomadhan--APK-Hub/main/uploads/apks/1796681067593_Amar-Taka-v1.0.0-pro.apk"
+  },
+  {
     "id": "capcut-pro",
     "name": "CapCut Video Editor",
     "category": "Photo & Video",
@@ -10,7 +35,7 @@
     "updated": "Dec 2026",
     "rating": "4.9",
     "modBadge": "PRO UNLOCKED",
-    "featured": true,
+    "featured": false,
     "icon": "https://placehold.co",
     "shortDesc": "All-in-one professional video editor with unlocked templates, 4K export, and no watermark.",
     "description": "CapCut is a free, all-in-one video editing app that helps you create incredible videos on your Android device with AI effects, keyframes, and smooth slow-motion.",
