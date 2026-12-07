@@ -16,7 +16,7 @@ TechSomadhan is a static Android app directory hosted on GitHub Pages.
 ## Managing content
 The admin page uses a GitHub token entered by the administrator to read and update repository contents. Use a fine-grained token restricted to this repository and grant only the permissions required for the operations you perform. Do not save tokens in shared devices, commit them, or paste them into public issues or chats. Revoke the token when it is no longer needed.
 
-Changes made to the repository's default branch are published by GitHub Pages. For development, use a separate branch and review changes before merging.
+Changes committed to the default branch are published by GitHub Pages after the Pages build completes. Keep changes small, review the commit history, and avoid committing credentials.
 
 ## Important download and content notes
 - Download links are supplied by the site administrator/uploader. The site does not perform malware scanning or independently verify APK authenticity.
