@@ -35,13 +35,24 @@ jobs:
           const ids = apps.map(app => app.id);
           if (ids.some(id => !id) || new Set(ids).size !== ids.length) throw new Error('App IDs must be present and unique');
           for (const app of apps) {
-            if (!app.name || !app.category) throw new Error('Every app needs a name and category');
+            if (!app.name || !app.category || !app.version || !app.androidReq) throw new Error('Every app needs complete public details');
+            if (String(app.modBadge || '').toLowerCase().includes('demo')) throw new Error('Demo catalogue entries are not allowed: ' + app.id);
             for (const field of ['icon', 'downloadUrl']) {
               if (!app[field]) continue;
               const url = new URL(app[field]);
               if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsafe URL in ' + app.id + ': ' + field);
             }
+            for (const shot of (app.screenshots || [])) {
+              const url = new URL(shot);
+              if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Unsafe screenshot URL in ' + app.id);
+            }
           }
+          if (apps.length === 0) throw new Error('The live catalogue must contain at least one real app');
+          const html = fs.readFileSync('index.html', 'utf8');
+          for (const id of ['heroSection', 'categoryList', 'appsGrid', 'appModal', 'themeToggle', 'footerDesc']) {
+            if (!html.includes('id="' + id + '"')) throw new Error('Missing storefront element: ' + id);
+          }
+          if (html.includes('requestModal') || html.includes('requestAppBtn')) throw new Error('Inactive request UI must not be shipped');
           if (!settings || typeof settings !== 'object' || Array.isArray(settings)) throw new Error('settings.json must be an object');
           console.log('Validated ' + apps.length + ' app records and site settings.');
           NODE
