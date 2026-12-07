@@ -9,7 +9,7 @@ function safeUrl(v){try{const u=new URL(String(v||""),location.href);return ["ht
 function validApp(a){return a&&typeof a==="object"&&typeof a.id==="string"&&typeof a.name==="string"&&a.id.length<160;}
 function iconMarkup(url,name,kind="app-icon"){
  const src=safeUrl(url);
- return src?'<img src="'+esc(src)+'" alt="'+esc(name)+'" class="'+kind+'" loading="lazy">':'<div class="'+kind+' icon-fallback" aria-label="'+esc(name)+'"><i class="fa-solid fa-cube" aria-hidden="true"></i></div>';
+ return src?'<img src="'+esc(src)+'" alt="'+esc(name)+'" class="'+kind+'" loading="lazy">':'<div class="'+kind+' icon-fallback" role="img" aria-label="'+esc(name)+'"><i class="fa-solid fa-cube" aria-hidden="true"></i></div>';
 }
 function setTheme(theme){
  const dark=theme!=="light";
