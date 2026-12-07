@@ -159,6 +159,11 @@ function resetForm(){
 document.getElementById("fTitle").innerText="Publish New App";
 document.getElementById("editId").value="";
 ["nm","dv","vr","sz","md","ic","ul","sd","ds","fe","sc"].forEach(id=>document.getElementById(id).value="");
+["icF","apF","scF"].forEach(id=>document.getElementById(id).value="");
+document.getElementById("ct").selectedIndex=0;
+document.getElementById("ft").value="false";
+document.getElementById("rq").value="Android 7.0+";
+document.getElementById("rt").value="5.0";
 document.getElementById("canBtn").classList.add("hide");
 }
 
