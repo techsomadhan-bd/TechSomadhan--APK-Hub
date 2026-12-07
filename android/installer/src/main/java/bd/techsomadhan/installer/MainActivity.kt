@@ -261,11 +261,15 @@ class MainActivity : Activity() {
     }
 
     private fun validateApks(files: List<File>, obbs: List<File>, stage: File): PreparedInstall {
-        val records = files.map { file ->
-            val info = packageManager.getPackageArchiveInfo(file.absolutePath, PackageManager.GET_ACTIVITIES)
+        val records: List<Triple<File, String, String?>> = files.map { file: File ->
+            @Suppress("DEPRECATION")
+            val info: android.content.pm.PackageInfo = packageManager.getPackageArchiveInfo(file.absolutePath, 0)
                 ?: throw IllegalArgumentException("One APK file is invalid or unreadable.")
-            val pkg = info.packageName ?: throw IllegalArgumentException("An APK has no package ID.")
-            Triple(file, pkg, info.splitNames?.singleOrNull())
+            val pkg: String = info.packageName ?: throw IllegalArgumentException("An APK has no package ID.")
+            val splitNames: Array<String> = info.splitNames ?: emptyArray()
+            if (splitNames.size > 1) throw IllegalArgumentException("An APK entry contains unexpected multiple split names.")
+            val splitName: String? = splitNames.firstOrNull()
+            Triple(file, pkg, splitName)
         }
         val packages = records.map { it.second }.distinct()
         if (packages.size != 1) throw IllegalArgumentException("This archive contains APKs for more than one app.")
