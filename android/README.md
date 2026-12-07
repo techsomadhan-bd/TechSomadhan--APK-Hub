@@ -15,4 +15,4 @@ The GitHub Actions workflow at `.github/workflows/android-build.yml` builds both
 - Admin loads the live site and still requires a GitHub token to publish. The app does not save that token separately.
 - APKs produced by CI are debug-signed for testing. A production update channel needs a persistent private signing key stored as a GitHub Actions secret.
 
-Build workflow revision: SDK auto-discovery enabled.
+The current workflow uses the maintained Android SDK setup action and installs the Android 35 platform and build tools before compiling both modules.
