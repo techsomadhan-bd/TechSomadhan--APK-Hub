@@ -3,8 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title id="pageTitle">TechSomadhan - Free Android APKs, Mods & Games Store</title>
-  <meta name="description" content="Browse Android APK listings, app details, and download links on TechSomadhan." />
+  <title id="pageTitle">TechSomadhan — Android Apps, Made Simple</title>
+  <meta name="theme-color" content="#0b0f19" />
+  <meta name="robots" content="index,follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="TechSomadhan — Android Apps, Made Simple" />
+  <meta property="og:description" content="Discover useful Android apps with clear details and direct download links." />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="description" content="Discover useful Android apps on TechSomadhan. Explore app details, compatibility information and direct APK download links." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
@@ -30,16 +37,12 @@
 
       <div class="search-box">
         <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="searchInput" placeholder="Search apps, games, tools..." autocomplete="off" />
-        <button id="clearSearch" class="hidden" title="Clear"><i class="fa-solid fa-xmark"></i></button>
+        <input type="search" id="searchInput" placeholder="Search apps, games, tools..." autocomplete="off" aria-label="Search apps" />
+        <button id="clearSearch" class="hidden" type="button" title="Clear search" aria-label="Clear search"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
       <div class="nav-actions">
-        <button class="icon-btn" id="requestAppBtn" title="Request an App">
-          <i class="fa-solid fa-paper-plane"></i>
-          <span class="hide-mobile">Request</span>
-        </button>
-        <button class="icon-btn" id="themeToggle" title="Toggle Dark/Light Mode">
+        <button class="icon-btn" id="themeToggle" type="button" title="Toggle dark or light theme" aria-label="Switch to light theme">
           <i class="fa-solid fa-sun"></i>
         </button>
       </div>
@@ -50,14 +53,7 @@
     <section class="hero-section" id="heroSection"></section>
 
     <section class="categories-wrapper">
-      <div class="categories" id="categoryList">
-        <button class="cat-pill active" data-category="All">All Apps</button>
-        <button class="cat-pill" data-category="Games">Games</button>
-        <button class="cat-pill" data-category="Tools">Tools</button>
-        <button class="cat-pill" data-category="Photo & Video">Photo & Video</button>
-        <button class="cat-pill" data-category="Social">Social</button>
-        <button class="cat-pill" data-category="Mod Apps">Mod Apps</button>
-      </div>
+      <div class="categories" id="categoryList" aria-label="Filter apps by category"></div>
     </section>
 
     <div class="section-header">
@@ -65,7 +61,13 @@
       <span id="appCountBadge" class="badge">0 Apps</span>
     </div>
 
-    <section class="apps-grid" id="appsGrid"></section>
+    <section class="trust-strip" aria-label="Store information">
+      <div><i class="fa-solid fa-circle-check" aria-hidden="true"></i><span><strong>Clear app details</strong><small>Version and Android requirements</small></span></div>
+      <div><i class="fa-solid fa-download" aria-hidden="true"></i><span><strong>Direct downloads</strong><small>Links published by the site admin</small></span></div>
+      <div><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i><span><strong>Android focused</strong><small>A simple, lightweight catalogue</small></span></div>
+    </section>
+
+    <section class="apps-grid" id="appsGrid" aria-live="polite"></section>
 
     <div id="emptyState" class="empty-state hidden">
       <i class="fa-solid fa-box-open"></i>
@@ -81,30 +83,16 @@
     </div>
   </div>
 
-  <div id="requestModal" class="modal-overlay hidden">
-    <div class="modal-card small-modal">
-      <button class="modal-close" id="closeRequestModal"><i class="fa-solid fa-xmark"></i></button>
-      <h3><i class="fa-solid fa-wand-magic-sparkles text-accent"></i> Request an APK</h3>
-      <p class="modal-sub">Can't find your favorite app or game? This demo form does not save or send requests.</p>
-      <form id="requestForm" class="req-form">
-        <input type="text" id="reqAppName" placeholder="App or Game Name (e.g., CapCut Pro)" required />
-        <input type="text" id="reqAppVersion" placeholder="Preferred Version (Optional)" />
-        <textarea id="reqNotes" rows="3" placeholder="Any specific mod features or notes..."></textarea>
-        <button type="submit" class="btn-primary full-width">Submit Request</button>
-      </form>
-    </div>
-  </div>
-
   <footer class="footer">
     <div class="container footer-content">
       <div class="footer-brand">
         <span class="brand-text" id="brandFooterName">Tech<span>Somadhan</span></span>
-        <p id="footerDesc">Browse Android apps and games. Download links are supplied by uploaders and are not independently verified.</p>
-        <p id="footerContact" style="font-size:0.85rem; color:var(--accent); margin-top:6px;"></p>
+        <p id="footerDesc">A focused Android app directory with clear information and straightforward downloads.</p>
+        <a id="footerContact" class="footer-contact" hidden></a>
       </div>
       <div class="footer-links" id="footerLinks">
         <a href="#dmca" id="dmcaLink">DMCA & Disclaimer</a>
-        <a href="https://t.me/" id="telegramLink" target="_blank" rel="noopener"><i class="fa-brands fa-telegram"></i> Telegram</a>
+        <a href="https://t.me/" id="telegramLink" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-telegram"></i> Telegram</a>
       </div>
     </div>
     <div class="footer-bottom" id="footerCopyright">
