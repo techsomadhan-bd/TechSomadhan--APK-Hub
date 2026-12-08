@@ -68,7 +68,7 @@ async function loadApps(){
  }catch(e){appsGrid.textContent="The app catalogue could not be loaded. Please refresh the page.";console.error(e);}
 }
 function renderCategories(){
- const box=$("categoryList"),categories=["All",...new Set(allApps.map(a=>a.category).filter(Boolean))];
+ const box=$("categoryList"),defaultCategories=["Games","Tools","Photo & Video","Social","Mod Apps"],categories=["All",...new Set([...defaultCategories,...allApps.map(a=>a.category).filter(Boolean)])];
  box.replaceChildren();
  categories.forEach(category=>{
   const b=document.createElement("button");b.type="button";b.className="cat-pill"+(category===currentCategory?" active":"");
